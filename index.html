@@ -251,7 +251,7 @@
       border-radius: 10px;
       padding: 10px 12px;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       outline: none;
     }
@@ -496,10 +496,11 @@
         </div>
         <div class="input-grid">
           <div class="form-group">
-            <label for="playStyle">立ち回り（宝箱の開け方）</label>
+            <label for="playStyle">宝箱の開け方</label>
             <select id="playStyle" onchange="calculate()">
-              <option value="efficient" selected>効率重視（華麗・精緻優先＋150回累計狙い）</option>
-              <option value="normal">標準（満遍なく開ける・平均期待値）</option>
+              <option value="efficient" selected>効率重視（華麗・精緻優先＋90鍵石更新＆好盤面一括）</option>
+              <option value="bulk420">一括で開く（鍵石420個で9個すべて開ける）</option>
+              <option value="normal">標準（都度開け・平均期待値）</option>
             </select>
           </div>
           <div class="form-group">
@@ -507,7 +508,7 @@
             <select id="spendPlan" onchange="calculate()">
               <option value="free">無課金（ミッション＋ダイヤ交換のみ：約1,080個/回）</option>
               <option value="pack800" selected>毎日800円課金×6〜7回（約2,280個/回）</option>
-              <option value="heavy">毎回150回放出ペース（約4,500〜6,000個/回）</option>
+              <option value="heavy">毎回150回放出ペース（約5,000〜7,000個/回）</option>
             </select>
           </div>
         </div>
@@ -523,15 +524,15 @@
           </div>
           <div class="metric-box">
             <div class="metric-label">必要「秘宝鍵石」の目安（不足分）</div>
-            <div class="metric-val ice" id="needKeys">約 14,200 個</div>
-            <div class="metric-sub" id="keyRateNote">150回累計ボーナス込み期待値で算出</div>
+            <div class="metric-val ice" id="needKeys">約 14,205 個</div>
+            <div class="metric-sub" id="keyRateNote">150回累計ボーナス＋華麗/精緻優先で算出</div>
           </div>
         </div>
 
         <div class="metric-box" style="margin-bottom: 10px;">
           <div class="metric-label">達成までの目安（手持ち鍵石を差し引いた残り）</div>
-          <div class="metric-val" id="estEvents" style="font-size: 19px;">あと 約 6 開催（約 5〜6ヶ月）</div>
-          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：0個 ／ 残り必要鍵石：約 14,200個</div>
+          <div class="metric-val" id="estEvents" style="font-size: 19px;">あと 約 7 開催（約 7ヶ月目安）</div>
+          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：約0個 ／ 残り必要鍵石：約 14,205個</div>
         </div>
 
         <div class="progress-wrap">
@@ -547,15 +548,15 @@
 
       <!-- COMPARISON TABLE -->
       <div class="card">
-        <div class="card-title">📊 目標別・課金プラン別の必要鍵石＆開催数早見表</div>
+        <div class="card-title">📊 目標別・開け方別の必要鍵石早見表（150回累計込み）</div>
         <table>
           <thead>
             <tr>
               <th>目標スキン</th>
               <th class="num">必要バラ</th>
-              <th class="num">必要鍵石目安</th>
-              <th class="num">無課金</th>
-              <th class="num">800円×6〜7回</th>
+              <th class="num">効率重視</th>
+              <th class="num">一括420個</th>
+              <th class="num">標準</th>
             </tr>
           </thead>
           <tbody>
@@ -563,27 +564,27 @@
               <td>🏍️ スノーバイク</td>
               <td class="num">280個</td>
               <td class="num">約 2,650個</td>
-              <td class="num">約 3開催</td>
-              <td class="num">約 1〜2開催</td>
+              <td class="num">約 2,880個</td>
+              <td class="num">約 3,300個</td>
             </tr>
             <tr id="row-480">
               <td>🦣 重装マンモス</td>
               <td class="num">480個</td>
               <td class="num">約 4,550個</td>
-              <td class="num">約 4〜5開催</td>
-              <td class="num">約 2開催</td>
+              <td class="num">約 4,940個</td>
+              <td class="num">約 5,650個</td>
             </tr>
             <tr id="row-1500" class="highlight-row">
               <td>🏰 都市スキン</td>
               <td class="num">1,500個</td>
-              <td class="num">約 14,200個</td>
-              <td class="num">約 13〜14開催</td>
-              <td class="num">約 6〜7開催</td>
+              <td class="num">約 14,210個</td>
+              <td class="num">約 15,440個</td>
+              <td class="num">約 17,650個</td>
             </tr>
           </tbody>
         </table>
         <p class="note">
-          ※「効率重視」は、鍵石を貯めて1開催で150回開封（累計報酬＋180バラ獲得）＋華麗・精緻優先で開けた場合の期待値（鍵石1個あたり約0.105バラ換算）をもとに算出しています。
+          ※「一括420個」は1箱あたり実質46.7鍵石（個別540個より120個お得）＋自動盤面更新（更新コスト0）＋150回累計（＋180バラ）が素早く貯まるため、標準的な個別開けより大きく効率が上がります。
         </p>
       </div>
     </div>
@@ -606,48 +607,48 @@
               <td><strong>華麗（赤）</strong></td>
               <td class="num">60個</td>
               <td><span class="tag-open">最優先で開ける</span></td>
-              <td>バラの排出期待値が最も高く、鍵石あたりの効率がトップ。</td>
+              <td>バラ期待値が約13.4個と圧倒的。単体開けでも最優先。</td>
             </tr>
             <tr>
               <td><strong>精緻（金）</strong></td>
               <td class="num">60個</td>
               <td><span class="tag-open">優先で開ける</span></td>
-              <td>華麗に次ぐ高効率。バラ狙いなら迷わず開封対象。</td>
+              <td>バラ期待値は約4.2個。華麗とあわせて開封対象。</td>
             </tr>
             <tr>
-              <td><strong>豪華（銀・青）</strong></td>
+              <td><strong>普通（銀・青）</strong></td>
               <td class="num">60個</td>
-              <td><span class="tag-skip">基本スルー</span></td>
-              <td>鍵石単価あたりのバラ期待値が低め。盤面リセット目的以外では開けない。</td>
+              <td><span class="tag-skip">個別はスルー</span></td>
+              <td>バラ期待値は約1.8個。単体60個では損だが「一括420個」なら回収対象。</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="card">
-        <div class="card-title">🔄 2. 「更新（リフレッシュ）」する？しない？の判断基準</div>
+        <div class="card-title">🔄 2. 「一括420個」vs「鍵石90個更新」の損益分岐点</div>
 
         <div class="rule-box">
-          <div class="rule-title">鉄則①：鍵石を貯めている「温存期」は一切開けない＆更新しない</div>
+          <div class="rule-title">鉄則①：盤面に「華麗＋精緻が5個以上」なら一括420個が勝ち！</div>
           <div class="rule-desc">
-            秘宝鍵石は<strong>次回以降へ持ち越し可能</strong>です。中途半端に毎回30〜50回だけ開けると、一番おいしい「累計開封ボーナス」を取り逃します。目標の鍵石が貯まるまでは<strong>無料分以外は温存</strong>が鉄則です。
+            ・華麗＋精緻が<strong>5個</strong>のとき：個別開封＋90鍵石更新＝<strong>390個</strong>。一括<strong>420個</strong>との差はわずか30個で、残り4箱の普通箱（期待バラ約7個＋累計回数4回分）が丸ごと手に入ります。<br>
+            ・華麗＋精緻が<strong>6個以上</strong>なら個別＋更新（450個〜）より<strong>一括420個のほうが鍵石自体も安い</strong>ため、迷わず一括開封です！
           </div>
         </div>
 
         <div class="rule-box ice">
-          <div class="rule-title">鉄則②：「放出する回」の更新ルール（無料更新 vs ダイヤ更新）</div>
+          <div class="rule-title">鉄則②：盤面に「華麗＋精緻が4個以下」なら開けて更新（無料 or 90鍵石）</div>
           <div class="rule-desc">
-            ・<strong>無料更新：</strong>クールタイムごとに必ず使用して「華麗（赤）・精緻（金）」を探す。<br>
-            ・<strong>豪華（銀）しか出ない盤面：</strong>豪華を1つだけ開けて無料更新を待つ。<br>
-            ・<strong>ダイヤ更新：</strong>150回放出するタイミングに限り、盤面に豪華（銀）しかなく無料更新もない場合のみ、少額のダイヤ更新で華麗・精緻を掘るのはアリ（深追いは禁物）。
+            ・華麗＋精緻が<strong>1〜4個</strong>のとき：それだけ60個ずつ開けて、残りの普通箱は開けずに<strong>無料更新（1日3回）または鍵石90個で盤面更新</strong>するほうが鍵石を節約できます。<br>
+            ・華麗＋精緻が<strong>0個</strong>のとき：1箱も開けずに即更新（無料または90鍵石）します。
           </div>
         </div>
 
         <div class="rule-box green">
           <div class="rule-title">鉄則③：狙うべき累計報酬ラインは「150回開封（＋180バラ）」</div>
           <div class="rule-desc">
-            累計開封報酬は <strong>20回(30) / 50回(50) / 150回(100) / 300回(200)</strong> で計380個。<br>
-            特に<strong>150回までの合計＋180個</strong>は鍵石消費に対するボーナス効率が非常に高いため、<strong>「約4,500〜6,000個の鍵石を貯めて1開催で150回開ける」</strong>を1セットにすると、都市スキン（1,500個）への最短ルートになります。
+            秘宝鍵石は<strong>次回以降へ持ち越し可能</strong>です。累計報酬は <strong>20回(30) / 50回(50) / 150回(100) / 300回(200)</strong> で計380個。<br>
+            一括420個なら150回＝<strong>約16.7盤面（7,000鍵石）</strong>で到達し、累計＋180バラを確実に回収できます。中途半端に毎回開けず、放出回にまとめて150回ラインを狙うのが最短です。
           </div>
         </div>
       </div>
@@ -687,10 +688,19 @@
       const playStyle = document.getElementById("playStyle").value;
       const spendPlan = document.getElementById("spendPlan").value;
 
-      // Rose per key expectation:
-      // Efficient (150-openings milestone + Red/Gold focus): ~0.1056 roses/key (~9.47 keys/rose)
-      // Normal (average openings without strict milestone batching): ~0.085 roses/key (~11.76 keys/rose)
-      const rosePerKey = playStyle === "efficient" ? 0.1056 : 0.085;
+      // Rose per key expectation (including 150-openings milestone bonus):
+      // efficient: Red/Gold focus + 90-key refresh + bulk-420 on 5+ good boxes (~0.1056 roses/key)
+      // bulk420: Always bulk open 9 boxes for 420 keys (~30.0 roses/board + 10.8 milestone = 40.8 / 420 = ~0.0972 roses/key)
+      // normal: Individual openings without strict refresh optimization (~0.085 roses/key)
+      let rosePerKey = 0.1056;
+      let rateNoteText = "150回累計＋華麗/精緻優先＆好盤面一括の期待値で算出";
+      if (playStyle === "bulk420") {
+        rosePerKey = 0.0972;
+        rateNoteText = "一括420個（9箱全開＋自動更新＋150回累計込み）で算出";
+      } else if (playStyle === "normal") {
+        rosePerKey = 0.085;
+        rateNoteText = "標準開封（平均期待値）で算出";
+      }
 
       const needRoses = Math.max(0, targetRoses - curRoses);
       const totalNeedKeys = Math.ceil(needRoses / rosePerKey);
@@ -700,17 +710,14 @@
 
       let keysPerEvent = 2280;
       if (spendPlan === "free") keysPerEvent = 1080;
-      if (spendPlan === "heavy") keysPerEvent = 5000;
+      if (spendPlan === "heavy") keysPerEvent = 6000;
 
       const eventsNeeded = remainKeys === 0 ? 0 : Math.ceil(remainKeys / keysPerEvent);
 
       document.getElementById("needRoses").textContent = needRoses.toLocaleString() + " 個";
       document.getElementById("targetLabel").textContent = `目標：${targetName}（${targetRoses.toLocaleString()}個）`;
       document.getElementById("needKeys").textContent = `約 ${totalNeedKeys.toLocaleString()} 個`;
-      document.getElementById("keyRateNote").textContent =
-        playStyle === "efficient"
-          ? "150回累計ボーナス＋華麗/精緻優先の期待値で算出"
-          : "標準開封（平均期待値）で算出";
+      document.getElementById("keyRateNote").textContent = rateNoteText;
 
       if (remainKeys === 0) {
         document.getElementById("estEvents").textContent = "🎉 今すぐ交換・達成圏内です！";
@@ -718,8 +725,12 @@
         document.getElementById("estEvents").textContent = `あと 約 ${eventsNeeded} 開催（約 ${eventsNeeded}ヶ月目安）`;
       }
 
+      const bulkCountNote = playStyle === "bulk420"
+        ? `（一括420個で約${Math.ceil(remainKeys / 420)}回分）`
+        : "";
+
       document.getElementById("estDetail").textContent =
-        `手持ち鍵石の期待バラ換算：約${curKeysRoseVal.toLocaleString()}個 ／ 残り必要鍵石：約 ${remainKeys.toLocaleString()}個`;
+        `手持ち鍵石の期待バラ換算：約${curKeysRoseVal.toLocaleString()}個 ／ 残り必要鍵石：約 ${remainKeys.toLocaleString()}個${bulkCountNote}`;
 
       const effectiveRoses = Math.min(targetRoses, curRoses + curKeysRoseVal);
       const pct = targetRoses > 0 ? Math.min(100, (effectiveRoses / targetRoses) * 100) : 100;
@@ -731,8 +742,8 @@
       const text = [
         "【氷結の秘宝 攻略メモ】",
         "① 鍵石は持ち越し可能！目標数が貯まるまで温存し、1開催で「150回開封（累計＋180バラ）」を狙うのが一番お得。",
-        "② 宝箱は「華麗」「精緻」を最優先！普通は基本スルー。",
-        "③ 必要鍵石目安：スノーバイク(280バラ)≒約2,650個／重装マンモス(480バラ)≒約4,550個／都市スキン(1,500バラ)≒約14,200個"
+        "② 盤面に「華麗・精緻が5個以上」なら一括420個（120個お得＋自動更新）、「4個以下」なら華麗・精緻だけ開けて90鍵石（または無料）で更新！",
+        "③ 必要鍵石目安（効率重視／一括420個）：スノーバイク≒約2,650〜2,880個／重装マンモス≒約4,550〜4,940個／都市スキン≒約14,210〜15,440個"
       ].join("\n");
 
       navigator.clipboard.writeText(text).then(() => {

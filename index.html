@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>氷結の秘宝｜鍵石＆バラ期待値チェッカー</title>
+  <style>
+    :root {
+      --bg-deep: #071224;
+      --bg-card: #0e1f3d;
+      --bg-card-sub: #142a52;
+      --border-ice: rgba(125, 211, 252, 0.25);
+      --accent-ice: #38bdf8;
+      --accent-cyan: #7dd3fc;
+      --accent-gold: #fbbf24;
+      --accent-gold-soft: rgba(251, 191, 36, 0.16);
+      --accent-red: #f87171;
+      --accent-green: #34d399;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: radial-gradient(circle at top, #132c56 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 12px 48px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, rgba(14, 31, 61, 0.95), rgba(24, 52, 99, 0.9));
+      border: 1px solid var(--border-ice);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "❄";
+      position: absolute;
+      right: 16px;
+      top: 8px;
+      font-size: 48px;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-copy:hover {
+      background: rgba(251, 191, 36, 0.28);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-ice);
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ice);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Target Skin Selector */
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .target-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .target-btn {
+      background: var(--bg-card-sub);
+      border: 1.5px solid rgba(125, 211, 252, 0.2);
+      border-radius: 12px;
+      padding: 12px 10px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .target-btn:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .target-btn.selected {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(14, 31, 61, 0.95));
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
+    }
+
+    .target-icon {
+      font-size: 20px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .target-name {
+      font-size: 13px;
+      font-weight: 800;
+      display: block;
+      color: #ffffff;
+    }
+
+    .target-cost {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Inputs */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 500px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      background: #08142b;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent-gold);
+    }
+
+    /* Result Summary */
+    .result-hero {
+      background: linear-gradient(135deg, #0b1b36, #152e59);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .result-row-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: rgba(7, 18, 36, 0.65);
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid rgba(125, 211, 252, 0.15);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .metric-val.ice {
+      color: var(--accent-cyan);
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      margin-top: 8px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #071224;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Plan Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.15);
+      text-align: left;
+    }
+
+    th {
+      color: var(--accent-cyan);
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(7, 18, 36, 0.5);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .highlight-row {
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    /* Strategy / Guide Boxes */
+    .rule-box {
+      background: var(--bg-card-sub);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .rule-box.ice {
+      border-left-color: var(--accent-ice);
+    }
+
+    .rule-box.green {
+      border-left-color: var(--accent-green);
+    }
+
+    .rule-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .rule-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .tag-open {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--accent-green);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .tag-skip {
+      display: inline-block;
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--accent-red);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fbbf24;
+      color: #071224;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">WHITE OUT SURVIVAL｜同盟共有ツール</span>
+      <h1>❄ 氷結の秘宝 鍵石＆バラ期待値チェッカー</h1>
+      <p>狙いの永久スキンに必要な「秘宝鍵石」の逆算と、累計報酬・宝箱選別の最適立ち回りガイド</p>
+      <div class="header-actions">
+        <button class="btn-copy" onclick="copyChatSummary()">📋 同盟チャット用アドバイスをコピー</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('sim', this)">🧮 鍵石＆達成時期シミュレーター</button>
+      <button class="tab-btn" onclick="switchTab('guide', this)">📦 宝箱の開け方・更新ロジック</button>
+    </div>
+
+    <!-- TAB 1: SIMULATOR -->
+    <div id="tab-sim" class="tab-content active">
+      <div class="card">
+        <div class="card-title">🎯 STEP 1：狙いのアイテム（永久スキン）を選択</div>
+        <div class="target-grid">
+          <button type="button" class="target-btn" data-roses="280" data-name="スノーバイク（永久）" onclick="selectTarget(this)">
+            <span class="target-icon">🏍️</span>
+            <span class="target-name">スノーバイク（永久）</span>
+            <span class="target-cost">必要バラ：280個</span>
+          </button>
+          <button type="button" class="target-btn" data-roses="480" data-name="重装マンモス（永久）" onclick="selectTarget(this)">
+            <span class="target-icon">🦣</span>
+            <span class="target-name">重装マンモス（永久）</span>
+            <span class="target-cost">必要バラ：480個</span>
+          </button>
+          <button type="button" class="target-btn selected" data-roses="1500" data-name="風車 / 鍛炉の都市（永久）" onclick="selectTarget(this)">
+            <span class="target-icon">🏰</span>
+            <span class="target-name">風車 / 鍛炉の都市（永久）</span>
+            <span class="target-cost">必要バラ：1,500個</span>
+          </button>
+        </div>
+
+        <div class="card-title" style="margin-top: 14px;">🎒 STEP 2：現在の手持ち・プレイスタイルを入力</div>
+        <div class="input-grid">
+          <div class="form-group">
+            <label for="curRoses">現在の「氷結のバラ」所持数</label>
+            <input type="number" id="curRoses" value="0" min="0" max="9999" oninput="calculate()" />
+          </div>
+          <div class="form-group">
+            <label for="curKeys">現在の「秘宝鍵石」所持数</label>
+            <input type="number" id="curKeys" value="0" min="0" max="99999" oninput="calculate()" />
+          </div>
+        </div>
+        <div class="input-grid">
+          <div class="form-group">
+            <label for="playStyle">立ち回り（宝箱の開け方）</label>
+            <select id="playStyle" onchange="calculate()">
+              <option value="efficient" selected>効率重視（華麗・精緻優先＋150回累計狙い）</option>
+              <option value="normal">標準（満遍なく開ける・平均期待値）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="spendPlan">1開催あたりの課金プラン目安</label>
+            <select id="spendPlan" onchange="calculate()">
+              <option value="free">無課金（ミッション＋ダイヤ交換のみ：約1,080個/回）</option>
+              <option value="pack800" selected>毎日800円課金×6〜7回（約2,280個/回）</option>
+              <option value="heavy">毎回150回放出ペース（約4,500〜6,000個/回）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="result-hero">
+        <div class="result-row-top">
+          <div class="metric-box">
+            <div class="metric-label">あと必要な「氷結のバラ」</div>
+            <div class="metric-val" id="needRoses">1,500 個</div>
+            <div class="metric-sub" id="targetLabel">目標：風車 / 鍛炉の都市（1,500個）</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">必要「秘宝鍵石」の目安（不足分）</div>
+            <div class="metric-val ice" id="needKeys">約 14,200 個</div>
+            <div class="metric-sub" id="keyRateNote">150回累計ボーナス込み期待値で算出</div>
+          </div>
+        </div>
+
+        <div class="metric-box" style="margin-bottom: 10px;">
+          <div class="metric-label">達成までの目安（手持ち鍵石を差し引いた残り）</div>
+          <div class="metric-val" id="estEvents" style="font-size: 19px;">あと 約 6 開催（約 5〜6ヶ月）</div>
+          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：0個 ／ 残り必要鍵石：約 14,200個</div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>現在の達成率（手持ちバラ＋手持ち鍵石の期待値）</span>
+            <span id="progressText">0.0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARISON TABLE -->
+      <div class="card">
+        <div class="card-title">📊 目標別・課金プラン別の必要鍵石＆開催数早見表</div>
+        <table>
+          <thead>
+            <tr>
+              <th>目標スキン</th>
+              <th class="num">必要バラ</th>
+              <th class="num">必要鍵石目安</th>
+              <th class="num">無課金</th>
+              <th class="num">800円×6〜7回</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="row-280">
+              <td>🏍️ スノーバイク</td>
+              <td class="num">280個</td>
+              <td class="num">約 2,650個</td>
+              <td class="num">約 3開催</td>
+              <td class="num">約 1〜2開催</td>
+            </tr>
+            <tr id="row-480">
+              <td>🦣 重装マンモス</td>
+              <td class="num">480個</td>
+              <td class="num">約 4,550個</td>
+              <td class="num">約 4〜5開催</td>
+              <td class="num">約 2開催</td>
+            </tr>
+            <tr id="row-1500" class="highlight-row">
+              <td>🏰 都市スキン</td>
+              <td class="num">1,500個</td>
+              <td class="num">約 14,200個</td>
+              <td class="num">約 13〜14開催</td>
+              <td class="num">約 6〜7開催</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">
+          ※「効率重視」は、鍵石を貯めて1開催で150回開封（累計報酬＋180バラ獲得）＋華麗・精緻優先で開けた場合の期待値（鍵石1個あたり約0.105バラ換算）をもとに算出しています。
+        </p>
+      </div>
+    </div>
+
+    <!-- TAB 2: GUIDE & REFRESH LOGIC -->
+    <div id="tab-guide" class="tab-content">
+      <div class="card">
+        <div class="card-title">📦 1. どの宝箱を開けるべき？（優先順位ロジック）</div>
+        <table>
+          <thead>
+            <tr>
+              <th>宝箱ランク</th>
+              <th class="num">消費鍵石</th>
+              <th>判断</th>
+              <th>立ち回り理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>華麗（赤）</strong></td>
+              <td class="num">60個</td>
+              <td><span class="tag-open">最優先で開ける</span></td>
+              <td>バラの排出期待値が最も高く、鍵石あたりの効率がトップ。</td>
+            </tr>
+            <tr>
+              <td><strong>精緻（金）</strong></td>
+              <td class="num">40個</td>
+              <td><span class="tag-open">優先で開ける</span></td>
+              <td>華麗に次ぐ高効率。バラ狙いなら迷わず開封対象。</td>
+            </tr>
+            <tr>
+              <td><strong>豪華（銀・青）</strong></td>
+              <td class="num">20個</td>
+              <td><span class="tag-skip">基本スルー</span></td>
+              <td>鍵石単価あたりのバラ期待値が低め。盤面リセット目的以外では開けない。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔄 2. 「更新（リフレッシュ）」する？しない？の判断基準</div>
+
+        <div class="rule-box">
+          <div class="rule-title">鉄則①：鍵石を貯めている「温存期」は一切開けない＆更新しない</div>
+          <div class="rule-desc">
+            秘宝鍵石は<strong>次回以降へ持ち越し可能</strong>です。中途半端に毎回30〜50回だけ開けると、一番おいしい「累計開封ボーナス」を取り逃します。目標の鍵石が貯まるまでは<strong>無料分以外は温存</strong>が鉄則です。
+          </div>
+        </div>
+
+        <div class="rule-box ice">
+          <div class="rule-title">鉄則②：「放出する回」の更新ルール（無料更新 vs ダイヤ更新）</div>
+          <div class="rule-desc">
+            ・<strong>無料更新：</strong>クールタイムごとに必ず使用して「華麗（赤）・精緻（金）」を探す。<br>
+            ・<strong>豪華（銀）しか出ない盤面：</strong>豪華を1つだけ開けて無料更新を待つ。<br>
+            ・<strong>ダイヤ更新：</strong>150回放出するタイミングに限り、盤面に豪華（銀）しかなく無料更新もない場合のみ、少額のダイヤ更新で華麗・精緻を掘るのはアリ（深追いは禁物）。
+          </div>
+        </div>
+
+        <div class="rule-box green">
+          <div class="rule-title">鉄則③：狙うべき累計報酬ラインは「150回開封（＋180バラ）」</div>
+          <div class="rule-desc">
+            累計開封報酬は <strong>20回(30) / 50回(50) / 150回(100) / 300回(200)</strong> で計380個。<br>
+            特に<strong>150回までの合計＋180個</strong>は鍵石消費に対するボーナス効率が非常に高いため、<strong>「約4,500〜6,000個の鍵石を貯めて1開催で150回開ける」</strong>を1セットにすると、都市スキン（1,500個）への最短ルートになります。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">同盟チャット用の要約をコピーしました！</div>
+
+  <script>
+    let targetRoses = 1500;
+    let targetName = "風車 / 鍛炉の都市（永久）";
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + tabId).classList.add("active");
+    }
+
+    function selectTarget(btn) {
+      document.querySelectorAll(".target-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      targetRoses = parseInt(btn.dataset.roses, 10);
+      targetName = btn.dataset.name;
+
+      ["280", "480", "1500"].forEach(val => {
+        const row = document.getElementById("row-" + val);
+        if (row) row.classList.toggle("highlight-row", parseInt(val, 10) === targetRoses);
+      });
+
+      calculate();
+    }
+
+    function calculate() {
+      const curRoses = Math.max(0, parseInt(document.getElementById("curRoses").value || "0", 10));
+      const curKeys = Math.max(0, parseInt(document.getElementById("curKeys").value || "0", 10));
+      const playStyle = document.getElementById("playStyle").value;
+      const spendPlan = document.getElementById("spendPlan").value;
+
+      // Rose per key expectation:
+      // Efficient (150-openings milestone + Red/Gold focus): ~0.1056 roses/key (~9.47 keys/rose)
+      // Normal (average openings without strict milestone batching): ~0.085 roses/key (~11.76 keys/rose)
+      const rosePerKey = playStyle === "efficient" ? 0.1056 : 0.085;
+
+      const needRoses = Math.max(0, targetRoses - curRoses);
+      const totalNeedKeys = Math.ceil(needRoses / rosePerKey);
+
+      const curKeysRoseVal = Math.floor(curKeys * rosePerKey);
+      const remainKeys = Math.max(0, totalNeedKeys - curKeys);
+
+      let keysPerEvent = 2280;
+      if (spendPlan === "free") keysPerEvent = 1080;
+      if (spendPlan === "heavy") keysPerEvent = 5000;
+
+      const eventsNeeded = remainKeys === 0 ? 0 : Math.ceil(remainKeys / keysPerEvent);
+
+      document.getElementById("needRoses").textContent = needRoses.toLocaleString() + " 個";
+      document.getElementById("targetLabel").textContent = `目標：${targetName}（${targetRoses.toLocaleString()}個）`;
+      document.getElementById("needKeys").textContent = `約 ${totalNeedKeys.toLocaleString()} 個`;
+      document.getElementById("keyRateNote").textContent =
+        playStyle === "efficient"
+          ? "150回累計ボーナス＋華麗/精緻優先の期待値で算出"
+          : "標準開封（平均期待値）で算出";
+
+      if (remainKeys === 0) {
+        document.getElementById("estEvents").textContent = "🎉 今すぐ交換・達成圏内です！";
+      } else {
+        document.getElementById("estEvents").textContent = `あと 約 ${eventsNeeded} 開催（約 ${eventsNeeded}ヶ月目安）`;
+      }
+
+      document.getElementById("estDetail").textContent =
+        `手持ち鍵石の期待バラ換算：約${curKeysRoseVal.toLocaleString()}個 ／ 残り必要鍵石：約 ${remainKeys.toLocaleString()}個`;
+
+      const effectiveRoses = Math.min(targetRoses, curRoses + curKeysRoseVal);
+      const pct = targetRoses > 0 ? Math.min(100, (effectiveRoses / targetRoses) * 100) : 100;
+      document.getElementById("progressText").textContent = pct.toFixed(1) + "%";
+      document.getElementById("progressFill").style.width = pct + "%";
+    }
+
+    function copyChatSummary() {
+      const text = [
+        "【氷結の秘宝 攻略メモ】",
+        "① 鍵石は持ち越し可能！目標数が貯まるまで温存し、1開催で「150回開封（累計＋180バラ）」を狙うのが一番お得。",
+        "② 宝箱は「華麗（赤60）」「精緻（金40）」を最優先！豪華（銀20）は基本スルー。",
+        "③ 必要鍵石目安：スノーバイク(280バラ)≒約2,650個／重装マンモス(480バラ)≒約4,550個／都市スキン(1,500バラ)≒約14,200個"
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById("toast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2400);
+      });
+    }
+
+    calculate();
+  </script>
+</body>
+</html>

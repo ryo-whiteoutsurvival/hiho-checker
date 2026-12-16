@@ -407,7 +407,7 @@
       border: 1.5px solid rgba(125, 211, 252, 0.35);
       border-radius: 16px;
       padding: 16px;
-      max-width: 460px;
+      max-width: 470px;
       margin: 0 auto 14px;
     }
 
@@ -429,60 +429,71 @@
     }
 
     .chest-tile {
-      background: rgba(8, 20, 43, 0.85);
+      background: radial-gradient(circle at top, rgba(30, 58, 108, 0.85), rgba(8, 20, 43, 0.95));
       border: 1.5px solid rgba(125, 211, 252, 0.25);
       border-radius: 12px;
-      padding: 10px 6px;
+      padding: 10px 6px 8px;
       color: #ffffff;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      transition: 0.15s;
-      min-height: 92px;
+      gap: 2px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      min-height: 108px;
       justify-content: center;
     }
 
     .chest-tile:hover:not(:disabled) {
       transform: translateY(-2px);
       border-color: var(--accent-gold);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
     }
 
     .chest-tile:disabled {
       cursor: default;
-      opacity: 0.72;
+      opacity: 0.85;
     }
 
     .chest-tile.rank-red {
-      border-color: rgba(248, 113, 113, 0.75);
-      background: rgba(127, 29, 29, 0.32);
+      border-color: rgba(248, 113, 113, 0.8);
+      box-shadow: inset 0 0 14px rgba(239, 68, 68, 0.18);
     }
 
     .chest-tile.rank-gold {
-      border-color: rgba(251, 191, 36, 0.75);
-      background: rgba(120, 53, 15, 0.32);
+      border-color: rgba(251, 191, 36, 0.8);
+      box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.16);
     }
 
     .chest-tile.rank-silver {
-      border-color: rgba(148, 163, 184, 0.55);
-      background: rgba(30, 41, 59, 0.45);
+      border-color: rgba(148, 163, 184, 0.5);
     }
 
     .chest-tile.opened {
       background: rgba(7, 18, 36, 0.55);
       border-style: dashed;
       border-color: rgba(148, 163, 184, 0.35);
+      box-shadow: none;
     }
 
-    .chest-emoji {
-      font-size: 24px;
-      line-height: 1.1;
+    .chest-svg-wrap {
+      width: 62px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chest-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
     }
 
     .chest-rank {
       font-size: 11px;
       font-weight: 800;
+      letter-spacing: 0.02em;
     }
 
     .chest-cost {
@@ -760,7 +771,7 @@
         <div class="metric-box" style="margin-bottom: 10px;">
           <div class="metric-label">達成までの目安（手持ち鍵石を差し引いた残り・平均ベース）</div>
           <div class="metric-val" id="estEvents" style="font-size: 19px;">あと 約 7 開催（約 7ヶ月目安）</div>
-          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：約0個 ／ 残り必要鍵石：約 14,205個</div>
+          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：約0個 ／ 残り必要鍵石（平均）：約 14,205個</div>
         </div>
 
         <div class="progress-wrap">
@@ -1086,10 +1097,121 @@
       generateBoard();
     }
 
+    function createChestSvg(rank, idSuffix) {
+      const palette = rank === "red"
+        ? {
+            lidTop: "#f87171",
+            lidMid: "#dc2626",
+            lidDark: "#7f1d1d",
+            bodyTop: "#b91c1c",
+            bodyDark: "#5c1111",
+            trimLight: "#fde68a",
+            trimMid: "#f59e0b",
+            trimDark: "#92400e",
+            gem: "#38bdf8"
+          }
+        : rank === "gold"
+        ? {
+            lidTop: "#fde047",
+            lidMid: "#eab308",
+            lidDark: "#854d0e",
+            bodyTop: "#ca8a04",
+            bodyDark: "#713f12",
+            trimLight: "#fef9c3",
+            trimMid: "#fbbf24",
+            trimDark: "#78350f",
+            gem: "#34d399"
+          }
+        : {
+            lidTop: "#e2e8f0",
+            lidMid: "#94a3b8",
+            lidDark: "#475569",
+            bodyTop: "#64748b",
+            bodyDark: "#334155",
+            trimLight: "#f8fafc",
+            trimMid: "#cbd5e1",
+            trimDark: "#334155",
+            gem: "#7dd3fc"
+          };
+
+      const gLid = `lidGrad_${rank}_${idSuffix}`;
+      const gBody = `bodyGrad_${rank}_${idSuffix}`;
+      const gTrim = `trimGrad_${rank}_${idSuffix}`;
+
+      return `
+        <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gLid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${palette.lidTop}" />
+              <stop offset="55%" stop-color="${palette.lidMid}" />
+              <stop offset="100%" stop-color="${palette.lidDark}" />
+            </linearGradient>
+            <linearGradient id="${gBody}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${palette.bodyTop}" />
+              <stop offset="100%" stop-color="${palette.bodyDark}" />
+            </linearGradient>
+            <linearGradient id="${gTrim}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${palette.trimLight}" />
+              <stop offset="50%" stop-color="${palette.trimMid}" />
+              <stop offset="100%" stop-color="${palette.trimDark}" />
+            </linearGradient>
+          </defs>
+
+          <!-- Shadow & Ice Base -->
+          <ellipse cx="40" cy="61" rx="28" ry="5.5" fill="rgba(2, 6, 23, 0.65)" />
+          <ellipse cx="40" cy="59.5" rx="23" ry="3.5" fill="rgba(125, 211, 252, 0.22)" />
+
+          <!-- Chest Body -->
+          <rect x="13" y="31" width="54" height="25" rx="4" fill="url(#${gBody})" stroke="#0f172a" stroke-width="1.5" />
+          <!-- Wood / Metal Plank Lines -->
+          <line x1="14" y1="40" x2="66" y2="40" stroke="rgba(15, 23, 42, 0.35)" stroke-width="1.2" />
+          <line x1="14" y1="48" x2="66" y2="48" stroke="rgba(15, 23, 42, 0.35)" stroke-width="1.2" />
+
+          <!-- Arched Lid -->
+          <path d="M11 32 C11 16, 22 10, 40 10 C58 10, 69 16, 69 32 Z" fill="url(#${gLid})" stroke="#0f172a" stroke-width="1.5" />
+          <!-- Lid Highlight -->
+          <path d="M18 24 C22 15, 31 13, 40 13" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Vertical Trim Straps -->
+          <rect x="20" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
+          <rect x="54" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
+
+          <!-- Corner Brackets -->
+          <path d="M13 36 L19 36 L19 56 L13 56 Z" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
+          <path d="M61 36 L67 36 L67 56 L61 56 Z" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
+
+          <!-- Center Lock Plate -->
+          <rect x="33" y="25" width="14" height="17" rx="3" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1.2" />
+          <circle cx="40" cy="32" r="2.5" fill="#0f172a" />
+          <rect x="38.8" y="33" width="2.4" height="5" rx="1" fill="#0f172a" />
+
+          <!-- Accent Gem on Lid -->
+          <polygon points="40,14 44.5,18.5 40,23 35.5,18.5" fill="${palette.gem}" stroke="#0f172a" stroke-width="1" />
+        </svg>
+      `;
+    }
+
+    function createOpenedRoseSvg() {
+      return `
+        <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="40" cy="59" rx="22" ry="4.5" fill="rgba(2, 6, 23, 0.5)" />
+          <!-- Stem & Leaves -->
+          <path d="M40 42 C40 50, 39 55, 40 58" stroke="#22c55e" stroke-width="3" stroke-linecap="round" fill="none" />
+          <ellipse cx="33" cy="51" rx="6" ry="3" transform="rotate(-25 33 51)" fill="#16a34a" />
+          <ellipse cx="47" cy="51" rx="6" ry="3" transform="rotate(25 47 51)" fill="#16a34a" />
+          <!-- Rose Petals -->
+          <circle cx="40" cy="30" r="14" fill="#e11d48" />
+          <path d="M27 28 C27 19, 34 15, 40 15 C46 15, 53 19, 53 28 C53 37, 46 43, 40 43 C34 43, 27 37, 27 28 Z" fill="#f43f5e" />
+          <path d="M32 27 C32 22, 36 19, 40 19 C44 19, 48 22, 48 27 C48 33, 44 37, 40 37 C36 37, 32 33, 32 27 Z" fill="#fb7185" />
+          <path d="M36 27 C37 24, 43 24, 44 27 C44 31, 41 33, 40 33 C39 33, 36 31, 36 27 Z" fill="#fda4af" />
+        </svg>
+      `;
+    }
+
     function rankMeta(rank) {
-      if (rank === "red") return { label: "華麗", emoji: "🟥", cls: "rank-red" };
-      if (rank === "gold") return { label: "精緻", emoji: "🟨", cls: "rank-gold" };
-      return { label: "普通", emoji: "⬜", cls: "rank-silver" };
+      if (rank === "red") return { label: "華麗", cls: "rank-red" };
+      if (rank === "gold") return { label: "精緻", cls: "rank-gold" };
+      return { label: "普通", cls: "rank-silver" };
     }
 
     function renderBoard() {
@@ -1108,13 +1230,13 @@
 
         if (!cell.opened) {
           btn.innerHTML = `
-            <span class="chest-emoji">${meta.emoji}</span>
+            <div class="chest-svg-wrap">${createChestSvg(cell.rank, idx)}</div>
             <span class="chest-rank">${meta.label}</span>
             <span class="chest-cost">${KEY_PER_CHEST} 鍵石</span>
           `;
         } else {
           btn.innerHTML = `
-            <span class="chest-emoji">🌹</span>
+            <div class="chest-svg-wrap">${createOpenedRoseSvg()}</div>
             <span class="chest-gain">+${cell.roses} バラ</span>
             <span class="chest-cost">開封済</span>
           `;

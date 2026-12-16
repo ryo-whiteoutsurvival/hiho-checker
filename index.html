@@ -406,13 +406,30 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     @media (max-width: 520px) {
       .board-stats {
         grid-template-columns: 1fr;
       }
+    }
+
+    .extra-loot-box {
+      background: rgba(7, 18, 36, 0.65);
+      border: 1px solid rgba(125, 211, 252, 0.18);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .extra-loot-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
     }
 
     .board-frame {
@@ -453,7 +470,7 @@
       align-items: center;
       gap: 2px;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      min-height: 108px;
+      min-height: 112px;
       justify-content: center;
     }
 
@@ -465,7 +482,7 @@
 
     .chest-tile:disabled {
       cursor: default;
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     .chest-tile.rank-red {
@@ -483,15 +500,15 @@
     }
 
     .chest-tile.opened {
-      background: rgba(7, 18, 36, 0.55);
+      background: rgba(7, 18, 36, 0.6);
       border-style: dashed;
       border-color: rgba(148, 163, 184, 0.35);
       box-shadow: none;
     }
 
     .chest-svg-wrap {
-      width: 62px;
-      height: 54px;
+      width: 60px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -516,9 +533,11 @@
     }
 
     .chest-gain {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--accent-gold);
       font-weight: 900;
+      text-align: center;
+      line-height: 1.25;
     }
 
     .board-actions {
@@ -687,7 +706,7 @@
     <div class="header">
       <span class="badge">WHITE OUT SURVIVAL｜同盟共有ツール</span>
       <h1>❄ 氷結の秘宝 鍵石＆バラ期待値チェッカー</h1>
-      <p>狙いの永久スキンに必要な「秘宝鍵石」の逆算（平均・90%・99%目安）と、9マス宝箱ボード＆立ち回りガイド</p>
+      <p>狙いの永久スキンに必要な「秘宝鍵石」の逆算（平均・90%・99%目安）と、全報酬抽選対応の9マス宝箱ボード</p>
       <div class="header-actions">
         <button class="btn-copy" onclick="copyChatSummary()">📋 同盟チャット用アドバイスをコピー</button>
       </div>
@@ -850,9 +869,9 @@
     <!-- TAB 2: 9-CHEST BOARD SIMULATOR -->
     <div id="tab-board" class="tab-content">
       <div class="card">
-        <div class="card-title">🎲 9マス宝箱ボード シミュレーター（1箱＝鍵石60個）</div>
+        <div class="card-title">🎲 9マス宝箱ボード シミュレーター（全11報酬抽選・1箱＝鍵石60個）</div>
         <p class="note" style="margin-top: 0; margin-bottom: 12px;">
-          実際の盤面と同じく、1マス60鍵石で個別開封、または残りマス数×60鍵石で一括開封を試せます。
+          華麗・精緻・普通の各確率テーブル（合計100.0%）に基づき、秘宝バラ以外の報酬（火晶・レジェンド欠片・トレジャーボックス・英雄装備ラッキー宝箱）も含めて抽選・集計します。
         </p>
 
         <div class="board-stats">
@@ -861,13 +880,18 @@
             <div class="metric-val ice" id="simSpentKeys">0 個</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">累計獲得 氷結のバラ</div>
+            <div class="metric-label">累計獲得 秘宝バラ</div>
             <div class="metric-val" id="simGotRoses">0 個</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">累計開封回数</div>
             <div class="metric-val" id="simOpenCount" style="color: var(--accent-green);">0 回</div>
           </div>
+        </div>
+
+        <div class="extra-loot-box">
+          <div class="extra-loot-title">🎁 バラ以外の累計獲得アイテム</div>
+          <div id="simExtraLoot">火晶：0個 ／ レジェンド欠片：0個 ／ トレジャーボックス：0個 ／ 英雄装備ラッキー宝箱：0個</div>
         </div>
 
         <div class="board-frame">
@@ -912,13 +936,13 @@
               <td><strong>華麗（赤）</strong></td>
               <td class="num">60個</td>
               <td><span class="tag-open">最優先で開ける</span></td>
-              <td>バラ期待値が最も高く、鍵石あたりの効率がトップ。</td>
+              <td>バラ期待値が最も高く、火晶・レジェンド欠片・トレジャー箱も高水準。</td>
             </tr>
             <tr>
               <td><strong>精緻（金）</strong></td>
               <td class="num">60個</td>
               <td><span class="tag-open">優先で開ける</span></td>
-              <td>華麗に次ぐ高効率。バラ狙いなら迷わず開封対象。</td>
+              <td>華麗に次ぐ効率。バラ狙いなら迷わず開封対象。</td>
             </tr>
             <tr>
               <td><strong>普通（銀・青）</strong></td>
@@ -965,6 +989,49 @@
     let targetRoses = 1500;
     let targetName = "風車 / 鍛炉の都市（永久）";
 
+    // Full drop tables per chest rank (100.0% each)
+    const DROP_TABLES = {
+      red: [
+        { type: "rose", label: "秘宝バラ", qty: 100, rate: 0.02 },
+        { type: "rose", label: "秘宝バラ", qty: 50, rate: 0.06 },
+        { type: "rose", label: "秘宝バラ", qty: 20, rate: 0.42 },
+        { type: "tbox", label: "トレジャーボックス", qty: 10, rate: 0.09 },
+        { type: "frag", label: "レジェンド欠片", qty: 5, rate: 0.01 },
+        { type: "frag", label: "レジェンド欠片", qty: 3, rate: 0.05 },
+        { type: "frag", label: "レジェンド欠片", qty: 1, rate: 0.15 },
+        { type: "ebox", label: "英雄装備ラッキー宝箱", qty: 1, rate: 0.08 },
+        { type: "fire", label: "火晶", qty: 100, rate: 0.005 },
+        { type: "fire", label: "火晶", qty: 20, rate: 0.035 },
+        { type: "fire", label: "火晶", qty: 10, rate: 0.08 }
+      ],
+      gold: [
+        { type: "rose", label: "秘宝バラ", qty: 100, rate: 0.005 },
+        { type: "rose", label: "秘宝バラ", qty: 20, rate: 0.06 },
+        { type: "rose", label: "秘宝バラ", qty: 6, rate: 0.42 },
+        { type: "tbox", label: "トレジャーボックス", qty: 3, rate: 0.09 },
+        { type: "frag", label: "レジェンド欠片", qty: 3, rate: 0.01 },
+        { type: "frag", label: "レジェンド欠片", qty: 2, rate: 0.05 },
+        { type: "frag", label: "レジェンド欠片", qty: 1, rate: 0.16 },
+        { type: "ebox", label: "英雄装備ラッキー宝箱", qty: 1, rate: 0.08 },
+        { type: "fire", label: "火晶", qty: 50, rate: 0.005 },
+        { type: "fire", label: "火晶", qty: 10, rate: 0.04 },
+        { type: "fire", label: "火晶", qty: 5, rate: 0.08 }
+      ],
+      silver: [
+        { type: "rose", label: "秘宝バラ", qty: 100, rate: 0.003 },
+        { type: "rose", label: "秘宝バラ", qty: 6, rate: 0.107 },
+        { type: "rose", label: "秘宝バラ", qty: 2, rate: 0.405 },
+        { type: "tbox", label: "トレジャーボックス", qty: 1, rate: 0.10 },
+        { type: "frag", label: "レジェンド欠片", qty: 3, rate: 0.01 },
+        { type: "frag", label: "レジェンド欠片", qty: 2, rate: 0.04 },
+        { type: "frag", label: "レジェンド欠片", qty: 1, rate: 0.13 },
+        { type: "ebox", label: "英雄装備ラッキー宝箱", qty: 1, rate: 0.08 },
+        { type: "fire", label: "火晶", qty: 20, rate: 0.005 },
+        { type: "fire", label: "火晶", qty: 5, rate: 0.04 },
+        { type: "fire", label: "火晶", qty: 2, rate: 0.08 }
+      ]
+    };
+
     // Board simulator state
     const KEY_PER_CHEST = 60;
     let boardCells = [];
@@ -972,6 +1039,12 @@
     let simSpentKeys = 0;
     let simGotRoses = 0;
     let simOpenCount = 0;
+    let extraLoot = {
+      fire: 0,
+      frag: 0,
+      tbox: 0,
+      ebox: 0
+    };
 
     function switchTab(tabId, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1025,14 +1098,12 @@
       document.getElementById("needRoses").textContent = needRoses.toLocaleString() + " 個";
       document.getElementById("targetLabel").textContent = `目標：${targetName}（${targetRoses.toLocaleString()}個）`;
 
-      // Main card mirrors the 90% steady line
       document.getElementById("needKeys").textContent = `約 ${p90NeedKeys.toLocaleString()} 個`;
       document.getElementById("keyRateNote").textContent =
         playStyle === "efficient"
           ? "堅実ライン（90%目安・150回累計＋華麗/精緻優先）で算出"
           : "堅実ライン（90%目安・標準開封）で算出";
 
-      // 3 confidence cards + periods
       document.getElementById("keysP50").textContent = `約 ${p50NeedKeys.toLocaleString()} 個`;
       document.getElementById("keysP90").textContent = `約 ${p90NeedKeys.toLocaleString()} 個`;
       document.getElementById("keysP99").textContent = `約 ${p99NeedKeys.toLocaleString()} 個`;
@@ -1069,21 +1140,26 @@
       return "silver";
     }
 
-    function rollRosesByRank(rank) {
-      const x = Math.random();
-      if (rank === "red") {
-        if (x < 0.02) return 100;
-        if (x < 0.08) return 50;
-        return 20;
+    function rollRewardByRank(rank) {
+      const table = DROP_TABLES[rank] || DROP_TABLES.silver;
+      const totalWeight = table.reduce((acc, item) => acc + item.rate, 0);
+      let roll = Math.random() * totalWeight;
+
+      for (const item of table) {
+        roll -= item.rate;
+        if (roll <= 0) {
+          return { ...item };
+        }
       }
-      if (rank === "gold") {
-        if (x < 0.005) return 100;
-        if (x < 0.065) return 20;
-        return 6;
+      return { ...table[table.length - 1] };
+    }
+
+    function applyRewardToTotals(reward) {
+      if (reward.type === "rose") {
+        simGotRoses += reward.qty;
+      } else if (extraLoot[reward.type] !== undefined) {
+        extraLoot[reward.type] += reward.qty;
       }
-      if (x < 0.003) return 100;
-      if (x < 0.11) return 6;
-      return 2;
     }
 
     function generateBoard() {
@@ -1091,7 +1167,7 @@
         id: idx,
         rank: rollRank(),
         opened: false,
-        roses: 0
+        reward: null
       }));
       renderBoard();
     }
@@ -1100,10 +1176,10 @@
       const cell = boardCells[idx];
       if (!cell || cell.opened) return;
       cell.opened = true;
-      cell.roses = rollRosesByRank(cell.rank);
+      cell.reward = rollRewardByRank(cell.rank);
       simSpentKeys += KEY_PER_CHEST;
-      simGotRoses += cell.roses;
       simOpenCount += 1;
+      applyRewardToTotals(cell.reward);
       renderBoard();
     }
 
@@ -1112,10 +1188,10 @@
       if (unopened.length === 0) return;
       unopened.forEach(cell => {
         cell.opened = true;
-        cell.roses = rollRosesByRank(cell.rank);
+        cell.reward = rollRewardByRank(cell.rank);
         simSpentKeys += KEY_PER_CHEST;
-        simGotRoses += cell.roses;
         simOpenCount += 1;
+        applyRewardToTotals(cell.reward);
       });
       renderBoard();
     }
@@ -1131,6 +1207,7 @@
       simSpentKeys = 0;
       simGotRoses = 0;
       simOpenCount = 0;
+      extraLoot = { fire: 0, frag: 0, tbox: 0, ebox: 0 };
       generateBoard();
     }
 
@@ -1219,17 +1296,41 @@
       `;
     }
 
-    function createOpenedRoseSvg() {
+    function createRewardSvg(type) {
+      if (type === "rose") {
+        return `
+          <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="40" cy="59" rx="22" ry="4.5" fill="rgba(2, 6, 23, 0.5)" />
+            <path d="M40 42 C40 50, 39 55, 40 58" stroke="#22c55e" stroke-width="3" stroke-linecap="round" fill="none" />
+            <ellipse cx="33" cy="51" rx="6" ry="3" transform="rotate(-25 33 51)" fill="#16a34a" />
+            <ellipse cx="47" cy="51" rx="6" ry="3" transform="rotate(25 47 51)" fill="#16a34a" />
+            <circle cx="40" cy="30" r="14" fill="#e11d48" />
+            <path d="M27 28 C27 19, 34 15, 40 15 C46 15, 53 19, 53 28 C53 37, 46 43, 40 43 C34 43, 27 37, 27 28 Z" fill="#f43f5e" />
+            <path d="M32 27 C32 22, 36 19, 40 19 C44 19, 48 22, 48 27 C48 33, 44 37, 40 37 C36 37, 32 33, 32 27 Z" fill="#fb7185" />
+          </svg>
+        `;
+      }
+      if (type === "fire") {
+        return `
+          <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="40,10 56,34 40,58 24,34" fill="#fb923c" stroke="#9a3412" stroke-width="2" />
+            <polygon points="40,17 50,34 40,51 30,34" fill="#fde047" />
+          </svg>
+        `;
+      }
+      if (type === "frag") {
+        return `
+          <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="40,11 58,25 51,54 29,54 22,25" fill="#c084fc" stroke="#581c87" stroke-width="2" />
+            <polygon points="40,18 50,27 46,47 34,47 30,27" fill="#f3e8ff" />
+          </svg>
+        `;
+      }
       return `
         <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <ellipse cx="40" cy="59" rx="22" ry="4.5" fill="rgba(2, 6, 23, 0.5)" />
-          <path d="M40 42 C40 50, 39 55, 40 58" stroke="#22c55e" stroke-width="3" stroke-linecap="round" fill="none" />
-          <ellipse cx="33" cy="51" rx="6" ry="3" transform="rotate(-25 33 51)" fill="#16a34a" />
-          <ellipse cx="47" cy="51" rx="6" ry="3" transform="rotate(25 47 51)" fill="#16a34a" />
-          <circle cx="40" cy="30" r="14" fill="#e11d48" />
-          <path d="M27 28 C27 19, 34 15, 40 15 C46 15, 53 19, 53 28 C53 37, 46 43, 40 43 C34 43, 27 37, 27 28 Z" fill="#f43f5e" />
-          <path d="M32 27 C32 22, 36 19, 40 19 C44 19, 48 22, 48 27 C48 33, 44 37, 40 37 C36 37, 32 33, 32 27 Z" fill="#fb7185" />
-          <path d="M36 27 C37 24, 43 24, 44 27 C44 31, 41 33, 40 33 C39 33, 36 31, 36 27 Z" fill="#fda4af" />
+          <rect x="20" y="20" width="40" height="34" rx="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2" />
+          <line x1="40" y1="20" x2="40" y2="54" stroke="#e0f2fe" stroke-width="3" />
+          <line x1="20" y1="35" x2="60" y2="35" stroke="#e0f2fe" stroke-width="3" />
         </svg>
       `;
     }
@@ -1261,9 +1362,10 @@
             <span class="chest-cost">${KEY_PER_CHEST} 鍵石</span>
           `;
         } else {
+          const r = cell.reward;
           btn.innerHTML = `
-            <div class="chest-svg-wrap">${createOpenedRoseSvg()}</div>
-            <span class="chest-gain">+${cell.roses} バラ</span>
+            <div class="chest-svg-wrap">${createRewardSvg(r.type)}</div>
+            <span class="chest-gain">${r.label} +${r.qty}</span>
             <span class="chest-cost">開封済</span>
           `;
         }
@@ -1274,6 +1376,12 @@
       document.getElementById("simGotRoses").textContent = simGotRoses.toLocaleString() + " 個";
       document.getElementById("simOpenCount").textContent = simOpenCount.toLocaleString() + " 回";
       document.getElementById("simUnopenedLabel").textContent = `未開封 ${unopenedCount}/9`;
+
+      document.getElementById("simExtraLoot").textContent =
+        `火晶：${extraLoot.fire.toLocaleString()}個 ／ ` +
+        `レジェンド欠片：${extraLoot.frag.toLocaleString()}個 ／ ` +
+        `トレジャーボックス：${extraLoot.tbox.toLocaleString()}個 ／ ` +
+        `英雄装備ラッキー宝箱：${extraLoot.ebox.toLocaleString()}個`;
 
       const bulkCost = unopenedCount * KEY_PER_CHEST;
       document.getElementById("bulkCostText").textContent = `${bulkCost} 鍵石`;

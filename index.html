@@ -569,9 +569,9 @@
       cursor: pointer;
     }
 
-    .btn-refresh:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .btn-refresh.paid-mode {
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      border-color: rgba(251, 191, 36, 0.65);
     }
 
     .btn-bulk {
@@ -904,7 +904,7 @@
       <div class="card">
         <div class="card-title">🎲 9マス宝箱ボード シミュレーター（7日間チャレンジ・1箱＝鍵石60個）</div>
         <p class="note" style="margin-top: 0; margin-bottom: 12px;">
-          1日目から7日目まで日数を進めながら、無料更新（各日3回）と9マス盤面の開封チャレンジを試せます[cite: 1]。
+          1日目から7日目まで日数を進めながら、無料更新（各日3回）または秘宝鍵石90個消費での更新と9マス盤面の開封チャレンジを試せます[cite: 1]。
         </p>
 
         <div class="board-stats">
@@ -936,8 +936,8 @@
           <div class="chest-grid" id="chestGrid"></div>
 
           <div class="board-actions">
-            <button type="button" class="btn-refresh" id="btnFreeRefresh" onclick="freeRefreshBoard()">
-              ボードを更新<br><span id="freeRefreshText">無料 3/3</span>
+            <button type="button" class="btn-refresh" id="btnRefreshBoard" onclick="refreshBoard()">
+              ボードを更新<br><span id="refreshCostText">無料 3/3</span>
             </button>
             <button type="button" class="btn-bulk" id="btnBulkOpen" onclick="bulkOpenBoard()">
               一括で開く<br><span id="bulkCostText">540 鍵石</span>
@@ -1072,6 +1072,7 @@
 
     // Board simulator state
     const KEY_PER_CHEST = 60;
+    const KEY_PER_REFRESH = 90;
     const MAX_DAYS = 7;
     const FREE_REFRESHES_PER_DAY = 3;
 
@@ -1238,9 +1239,12 @@
       renderBoard();
     }
 
-    function freeRefreshBoard() {
-      if (freeRefreshesLeft <= 0) return;
-      freeRefreshesLeft -= 1;
+    function refreshBoard() {
+      if (freeRefreshesLeft > 0) {
+        freeRefreshesLeft -= 1;
+      } else {
+        simSpentKeys += KEY_PER_REFRESH;
+      }
       generateBoard();
     }
 
@@ -1438,8 +1442,15 @@
       document.getElementById("bulkCostText").textContent = `${bulkCost} 鍵石`;
       document.getElementById("btnBulkOpen").disabled = unopenedCount === 0;
 
-      document.getElementById("freeRefreshText").textContent = `無料 ${freeRefreshesLeft}/${FREE_REFRESHES_PER_DAY}`;
-      document.getElementById("btnFreeRefresh").disabled = freeRefreshesLeft <= 0;
+      const btnRefresh = document.getElementById("btnRefreshBoard");
+      const refreshCostText = document.getElementById("refreshCostText");
+      if (freeRefreshesLeft > 0) {
+        btnRefresh.classList.remove("paid-mode");
+        refreshCostText.textContent = `無料 ${freeRefreshesLeft}/${FREE_REFRESHES_PER_DAY}`;
+      } else {
+        btnRefresh.classList.add("paid-mode");
+        refreshCostText.textContent = `${KEY_PER_REFRESH} 鍵石`;
+      }
 
       const btnNextDay = document.getElementById("btnNextDay");
       if (currentDay >= MAX_DAYS) {

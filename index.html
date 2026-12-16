@@ -580,9 +580,9 @@
       cursor: pointer;
     }
 
-    .btn-refresh.paid-mode {
-      background: linear-gradient(135deg, #0ea5e9, #0369a1);
-      border-color: rgba(251, 191, 36, 0.65);
+    .btn-refresh.unlimited-mode {
+      background: linear-gradient(135deg, #0284c7, #0f766e);
+      border-color: rgba(52, 211, 153, 0.55);
     }
 
     .btn-bulk {
@@ -915,7 +915,7 @@
       <div class="card">
         <div class="card-title">🎲 9マス宝箱ボード シミュレーター（7日間チャレンジ・1箱＝鍵石60個）</div>
         <p class="note" style="margin-top: 0; margin-bottom: 12px;">
-          1日目から7日目まで日数を進めながら、無料更新（各日3回）または秘宝鍵石90個消費での更新と9マス盤面の開封チャレンジを試せます。
+          未開封が残っている状態で無料更新を使うと回数が減り、全9マス開封済みの状態や無料回数切れ後も無料で更新できます。
         </p>
 
         <div class="board-stats">
@@ -1086,7 +1086,6 @@
 
     // Board simulator state
     const KEY_PER_CHEST = 60;
-    const KEY_PER_REFRESH = 90;
     const MAX_DAYS = 7;
     const FREE_REFRESHES_PER_DAY = 3;
 
@@ -1263,10 +1262,9 @@
     }
 
     function refreshBoard() {
-      if (freeRefreshesLeft > 0) {
+      const hasUnopened = boardCells.some(c => !c.opened);
+      if (freeRefreshesLeft > 0 && hasUnopened) {
         freeRefreshesLeft -= 1;
-      } else {
-        simSpentKeys += KEY_PER_REFRESH;
       }
       generateBoard();
     }
@@ -1593,11 +1591,11 @@
       const btnRefresh = document.getElementById("btnRefreshBoard");
       const refreshCostText = document.getElementById("refreshCostText");
       if (freeRefreshesLeft > 0) {
-        btnRefresh.classList.remove("paid-mode");
+        btnRefresh.classList.remove("unlimited-mode");
         refreshCostText.textContent = `無料 ${freeRefreshesLeft}/${FREE_REFRESHES_PER_DAY}`;
       } else {
-        btnRefresh.classList.add("paid-mode");
-        refreshCostText.textContent = `${KEY_PER_REFRESH} 鍵石`;
+        btnRefresh.classList.add("unlimited-mode");
+        refreshCostText.textContent = "無料更新（回数制限なし）";
       }
 
       const btnNextDay = document.getElementById("btnNextDay");

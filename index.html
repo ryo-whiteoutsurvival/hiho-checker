@@ -444,7 +444,7 @@
       height: 100%;
       background: linear-gradient(90deg, #38bdf8, #fbbf24);
       width: 0%;
-      transition: width 0.3s ease;
+      transition: width 0.2s ease;
     }
 
     /* Board Simulator */
@@ -790,7 +790,7 @@
     <div class="header">
       <span class="badge">WHITE OUT SURVIVAL｜同盟共有ツール</span>
       <h1>❄ 氷結の秘宝 鍵石＆バラ期待値チェッカー</h1>
-      <p>狙いの永久スキンに必要な「秘宝鍵石」の逆算（平均・90%・99%目安）と、全報酬抽選対応の9マス宝箱ボード</p>
+      <p>確率分岐点テーブル＋線形補間でサクサク計算（平均・90%・99%目安＆今なら成功確率）と9マス宝箱ボード</p>
       <div class="header-actions">
         <button class="btn-copy" onclick="copyChatSummary()">📋 同盟チャット用アドバイスをコピー</button>
       </div>
@@ -828,24 +828,24 @@
         <div class="input-grid">
           <div class="form-group">
             <label for="curRoses">現在の「氷結のバラ」所持数</label>
-            <input type="number" id="curRoses" value="0" min="0" max="9999" oninput="scheduleCalculate()" />
+            <input type="number" id="curRoses" value="0" min="0" max="9999" oninput="calculate()" />
           </div>
           <div class="form-group">
             <label for="curKeys">現在の「秘宝鍵石」所持数</label>
-            <input type="number" id="curKeys" value="0" min="0" max="99999" oninput="scheduleCalculate()" />
+            <input type="number" id="curKeys" value="0" min="0" max="99999" oninput="calculate()" />
           </div>
         </div>
         <div class="input-grid">
           <div class="form-group">
             <label for="playStyle">宝箱の開け方</label>
-            <select id="playStyle" onchange="scheduleCalculate()">
+            <select id="playStyle" onchange="calculate()">
               <option value="efficient" selected>効率重視（華麗・精緻優先＋150回累計狙い）</option>
               <option value="normal">標準（満遍なく開ける・平均期待値）</option>
             </select>
           </div>
           <div class="form-group">
             <label for="spendPlan">1開催あたりの課金プラン目安</label>
-            <select id="spendPlan" onchange="scheduleCalculate()">
+            <select id="spendPlan" onchange="calculate()">
               <option value="free">無課金（ミッション＋ダイヤ交換のみ：約1,080個/回）</option>
               <option value="pack800" selected>1開催800円課金（約2,280個/回）</option>
               <option value="heavy">毎回150回放出ペース（約5,000〜7,000個/回）</option>
@@ -864,47 +864,47 @@
           </div>
           <div class="metric-box">
             <div class="metric-label">必要「秘宝鍵石」の目安（堅実90%・不足分）</div>
-            <div class="metric-val ice" id="needKeys">計算中...</div>
-            <div class="metric-sub" id="keyRateNote">排出率＋累計ボーナス試行（4,000回）で算出</div>
+            <div class="metric-val ice" id="needKeys">約 17,757 個</div>
+            <div class="metric-sub" id="keyRateNote">確率分岐点テーブル＋線形補間（手持ち鍵石差引後）</div>
           </div>
         </div>
 
         <div class="confidence-grid">
           <div class="conf-box">
             <div class="conf-label">平均目安（約50%・不足分）</div>
-            <div class="conf-val" id="keysP50">計算中...</div>
-            <div class="conf-period" id="periodP50">-</div>
-            <div class="conf-sub" id="remP50">手持ち鍵石差引後</div>
+            <div class="conf-val" id="keysP50">約 14,205 個</div>
+            <div class="conf-period" id="periodP50">あと 約 7 開催（約 7ヶ月）</div>
+            <div class="conf-sub" id="remP50">手持ち鍵石差引：約 14,205 個</div>
           </div>
           <div class="conf-box">
             <div class="conf-label">堅実ライン（90%目安・不足分）</div>
-            <div class="conf-val p90" id="keysP90">計算中...</div>
-            <div class="conf-period" id="periodP90">-</div>
-            <div class="conf-sub" id="remP90">手持ち鍵石差引後</div>
+            <div class="conf-val p90" id="keysP90">約 17,757 個</div>
+            <div class="conf-period" id="periodP90">あと 約 8 開催（約 8ヶ月）</div>
+            <div class="conf-sub" id="remP90">手持ち鍵石差引：約 17,757 個</div>
           </div>
           <div class="conf-box">
             <div class="conf-label">安全ライン（99%目安・不足分）</div>
-            <div class="conf-val p99" id="keysP99">計算中...</div>
-            <div class="conf-period" id="periodP99">-</div>
-            <div class="conf-sub" id="remP99">手持ち鍵石差引後</div>
+            <div class="conf-val p99" id="keysP99">約 20,598 個</div>
+            <div class="conf-period" id="periodP99">あと 約 10 開催（約 10ヶ月）</div>
+            <div class="conf-sub" id="remP99">手持ち鍵石差引：約 20,598 個</div>
           </div>
         </div>
 
         <div class="success-banner">
-          <div class="success-title">🎯 現在の手持ち（バラ＋鍵石）での到達見込み（排出率シミュレーション）</div>
+          <div class="success-title">🎯 現在の手持ち（バラ＋鍵石）での到達見込み（分岐点補間）</div>
           <div class="success-rate" id="currentSuccessRate">今なら成功確率 <span>0.0%</span></div>
-          <div class="success-sub" id="successDetail">手持ちバラ：0個 ＋ 手持ち鍵石（0回開封＋累計ボーナス）：試行中...</div>
+          <div class="success-sub" id="successDetail">手持ちバラ：0個 ＋ 手持ち鍵石期待値：約0個 ＝ 合計 約0個 / 目標 1,500個</div>
         </div>
 
         <div class="metric-box" style="margin-bottom: 10px;">
           <div class="metric-label">達成までの目安（堅実90%ライン・手持ち鍵石差引後）</div>
-          <div class="metric-val" id="estEvents" style="font-size: 19px;">計算中...</div>
-          <div class="metric-sub" id="estDetail">排出率＆累計開封ボーナスをもとに算出</div>
+          <div class="metric-val" id="estEvents" style="font-size: 19px;">あと 約 8 開催（約 8ヶ月目安）</div>
+          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：約0個 ／ 残り必要鍵石（堅実90%）：約 17,757個</div>
         </div>
 
         <div class="progress-wrap">
           <div class="progress-header">
-            <span>現在の到達確率（排出率シミュレーション基準）</span>
+            <span>現在の到達確率（分岐点テーブル＋線形補間）</span>
             <span id="progressText">0.0%</span>
           </div>
           <div class="progress-bar">
@@ -915,7 +915,7 @@
 
       <!-- COMPARISON TABLE -->
       <div class="card">
-        <div class="card-title">📊 目標別・到達確率別の必要鍵石早見表（排出率シミュレーション・手持ち0基準）</div>
+        <div class="card-title">📊 目標別・到達確率別の必要鍵石早見表（効率重視・手持ち0基準）</div>
         <table>
           <thead>
             <tr>
@@ -926,32 +926,32 @@
               <th class="num">99%目安</th>
             </tr>
           </thead>
-          <tbody id="refTableBody">
+          <tbody>
             <tr id="row-280">
               <td>🏍️ スノーバイク</td>
               <td class="num">280個</td>
-              <td class="num" id="ref-280-p50">算出中...</td>
-              <td class="num" id="ref-280-p90">算出中...</td>
-              <td class="num" id="ref-280-p99">算出中...</td>
+              <td class="num" id="ref-280-p50">約 2,652個</td>
+              <td class="num" id="ref-280-p90">約 3,315個</td>
+              <td class="num" id="ref-280-p99">約 3,846個</td>
             </tr>
             <tr id="row-480">
               <td>🦣 重装マンモス</td>
               <td class="num">480個</td>
-              <td class="num" id="ref-480-p50">算出中...</td>
-              <td class="num" id="ref-480-p90">算出中...</td>
-              <td class="num" id="ref-480-p99">算出中...</td>
+              <td class="num" id="ref-480-p50">約 4,546個</td>
+              <td class="num" id="ref-480-p90">約 5,683個</td>
+              <td class="num" id="ref-480-p99">約 6,592個</td>
             </tr>
             <tr id="row-1500" class="highlight-row">
               <td>🏰 都市スキン</td>
               <td class="num">1,500個</td>
-              <td class="num" id="ref-1500-p50">算出中...</td>
-              <td class="num" id="ref-1500-p90">算出中...</td>
-              <td class="num" id="ref-1500-p99">算出中...</td>
+              <td class="num" id="ref-1500-p50">約 14,205個</td>
+              <td class="num" id="ref-1500-p90">約 17,757個</td>
+              <td class="num" id="ref-1500-p99">約 20,598個</td>
             </tr>
           </tbody>
         </table>
         <p class="note">
-          ※各宝箱ランク（華麗・精緻・普通）の排出率と、累計開封ボーナス（20回+30 / 50回+50 / 150回+100 / 300回+200）を反映した数千回試行の到達確率目安です。鍵石は次回へ持ち越せます。
+          ※各確率分岐点（0% → 0.1% → 10% → 30% → 50% → 70% → 90% → 99% → 100%）の目安バラ相当数を基準に、間を線形補間して算出しています。鍵石は次回へ持ち越せます。
         </p>
       </div>
     </div>
@@ -1086,7 +1086,20 @@
   <script>
     let targetRoses = 1500;
     let targetName = "風車 / 鍛炉の都市（永久）";
-    let calcTimer = null;
+
+    // Probability milestone breakpoints: [prob%, roseRatio relative to targetRoses]
+    // 0% -> 0.1% -> 10% -> 30% -> 50% -> 70% -> 90% -> 99% -> 100%
+    const MILESTONE_CURVE = [
+      { p: 0.0, ratio: 0.0 },
+      { p: 0.1, ratio: 0.52 },
+      { p: 10.0, ratio: 0.76 },
+      { p: 30.0, ratio: 0.89 },
+      { p: 50.0, ratio: 1.00 },
+      { p: 70.0, ratio: 1.11 },
+      { p: 90.0, ratio: 1.25 },
+      { p: 99.0, ratio: 1.45 },
+      { p: 100.0, ratio: 1.75 }
+    ];
 
     // Full drop tables per chest rank (100.0% each)
     const DROP_TABLES = {
@@ -1131,38 +1144,6 @@
       ]
     };
 
-    // Precompute rose-only CDF per rank for fast Monte Carlo simulation
-    function buildRoseCdf(rank) {
-      const table = DROP_TABLES[rank] || DROP_TABLES.silver;
-      const totalRate = table.reduce((s, item) => s + item.rate, 0);
-      const entries = [];
-      let cum = 0;
-      for (const item of table) {
-        const p = item.rate / totalRate;
-        cum += p;
-        entries.push({
-          cum,
-          rose: item.type === "rose" ? item.qty : 0
-        });
-      }
-      entries[entries.length - 1].cum = 1.0;
-      return entries;
-    }
-
-    const ROSE_CDF = {
-      red: buildRoseCdf("red"),
-      gold: buildRoseCdf("gold"),
-      silver: buildRoseCdf("silver")
-    };
-
-    function sampleRoseFromCdf(cdf) {
-      const u = Math.random();
-      for (let i = 0; i < cdf.length; i++) {
-        if (u <= cdf[i].cum) return cdf[i].rose;
-      }
-      return 0;
-    }
-
     // Board simulator state
     const KEY_PER_CHEST = 60;
     const KEY_PER_REFRESH = 90;
@@ -1192,6 +1173,60 @@
       return bonus;
     }
 
+    function keysToExpectedRoses(keys, rosePerKey) {
+      const safeKeys = Math.max(0, keys);
+      const opens = Math.floor(safeKeys / KEY_PER_CHEST);
+      return safeKeys * rosePerKey + getCumulativeOpenBonus(opens);
+    }
+
+    // Interpolate probability (%) from total effective roses (curRoses + expected roses from curKeys)
+    function interpolateProbFromEffectiveRoses(effectiveRoses, goalRoses) {
+      if (goalRoses <= 0) return 100.0;
+      if (effectiveRoses <= 0) return 0.0;
+
+      const ratio = effectiveRoses / goalRoses;
+      const lastIdx = MILESTONE_CURVE.length - 1;
+
+      if (ratio >= MILESTONE_CURVE[lastIdx].ratio) {
+        return MILESTONE_CURVE[lastIdx].p;
+      }
+
+      for (let i = 0; i < lastIdx; i++) {
+        const a = MILESTONE_CURVE[i];
+        const b = MILESTONE_CURVE[i + 1];
+        if (ratio >= a.ratio && ratio <= b.ratio) {
+          const span = b.ratio - a.ratio;
+          const t = span > 0 ? (ratio - a.ratio) / span : 0;
+          return a.p + t * (b.p - a.p);
+        }
+      }
+
+      return 0.0;
+    }
+
+    // Get rose ratio for a target probability milestone (e.g. 50, 90, 99)
+    function ratioForPercentile(targetP) {
+      for (let i = 0; i < MILESTONE_CURVE.length - 1; i++) {
+        const a = MILESTONE_CURVE[i];
+        const b = MILESTONE_CURVE[i + 1];
+        if (targetP >= a.p && targetP <= b.p) {
+          const span = b.p - a.p;
+          const t = span > 0 ? (targetP - a.p) / span : 0;
+          return a.ratio + t * (b.ratio - a.ratio);
+        }
+      }
+      return MILESTONE_CURVE[MILESTONE_CURVE.length - 1].ratio;
+    }
+
+    function keysNeededForAdditionalRoses(addRosesNeeded, rosePerKey) {
+      if (addRosesNeeded <= 0) return 0;
+      // Account roughly for cumulative bonus when opening chests
+      const estOpens = Math.max(0, Math.ceil(addRosesNeeded / (rosePerKey * KEY_PER_CHEST)));
+      const estBonus = getCumulativeOpenBonus(estOpens);
+      const netRoses = Math.max(0, addRosesNeeded - estBonus);
+      return Math.ceil(netRoses / rosePerKey);
+    }
+
     function switchTab(tabId, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
@@ -1210,7 +1245,7 @@
         if (row) row.classList.toggle("highlight-row", parseInt(val, 10) === targetRoses);
       });
 
-      scheduleCalculate(0);
+      calculate();
     }
 
     function formatPeriodText(remKeys, keysPerEvent) {
@@ -1219,142 +1254,31 @@
       return `あと 約 ${ev} 開催（約 ${ev}ヶ月）`;
     }
 
-    // Simulate opening `opens` chests under playStyle and return total roses including cumulative bonus
-    function simulateOpensRoseTotal(opens, playStyle) {
-      let total = 0;
-      let board = [rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank()];
-      let openedMask = [false, false, false, false, false, false, false, false, false];
-      let freeLeft = FREE_REFRESHES_PER_DAY;
-      let freeAfterClear = false;
-
-      for (let step = 0; step < opens; step++) {
-        // Choose best unopened chest index
-        let chosenIdx = -1;
-        if (playStyle === "efficient") {
-          for (let i = 0; i < 9; i++) {
-            if (!openedMask[i] && board[i] === "red") { chosenIdx = i; break; }
-          }
-          if (chosenIdx === -1) {
-            for (let i = 0; i < 9; i++) {
-              if (!openedMask[i] && board[i] === "gold") { chosenIdx = i; break; }
-            }
-          }
-        }
-        if (chosenIdx === -1) {
-          for (let i = 0; i < 9; i++) {
-            if (!openedMask[i]) { chosenIdx = i; break; }
-          }
-        }
-
-        // If board has no red/gold left in efficient mode and free refreshes are available, refresh
-        if (playStyle === "efficient") {
-          const hasHighRankUnopened = board.some((r, idx) => !openedMask[idx] && (r === "red" || r === "gold"));
-          const allOpened = openedMask.every(Boolean);
-          if (!hasHighRankUnopened && (freeLeft > 0 || freeAfterClear)) {
-            if (freeLeft > 0 && !allOpened) freeLeft -= 1;
-            else if (freeAfterClear) freeAfterClear = false;
-
-            board = [rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank(), rollRank()];
-            openedMask = [false, false, false, false, false, false, false, false, false];
-            chosenIdx = 0;
-          }
-        }
-
-        const rank = board[chosenIdx];
-        openedMask[chosenIdx] = true;
-        total += sampleRoseFromCdf(ROSE_CDF[rank]);
-
-        if (freeLeft === 0 && openedMask.every(Boolean)) {
-          freeAfterClear = true;
-        }
-      }
-
-      total += getCumulativeOpenBonus(opens);
-      return total;
-    }
-
-    // Run Monte Carlo trials for a fixed number of chest opens and compute hit probability for `needRoses`
-    function estimateHitProbForOpens(opens, needRoses, playStyle, trials) {
-      if (needRoses <= 0) return 100.0;
-      if (opens <= 0) return 0.0;
-      let hits = 0;
-      for (let t = 0; t < trials; t++) {
-        if (simulateOpensRoseTotal(opens, playStyle) >= needRoses) {
-          hits += 1;
-        }
-      }
-      return (hits / trials) * 100.0;
-    }
-
-    // Estimate required opens (and keys = opens * 60) for target percentile (0.50, 0.90, 0.99)
-    function estimateOpensForPercentile(needRoses, percentile, playStyle, trials) {
-      if (needRoses <= 0) return 0;
-
-      // Coarse-to-fine search over chest opens (1 .. 600)
-      const candidates = [];
-      for (let o = 1; o <= 120; o += 3) candidates.push(o);
-      for (let o = 130; o <= 600; o += 15) candidates.push(o);
-
-      let bestOpens = 600;
-      let prevOpens = 1;
-      let prevProb = 0;
-
-      for (const o of candidates) {
-        const p = estimateHitProbForOpens(o, needRoses, playStyle, Math.max(800, Math.floor(trials / 3))) / 100;
-        if (p >= percentile) {
-          // Refine between prevOpens and o
-          let lo = prevOpens;
-          let hi = o;
-          for (let iter = 0; iter < 5; iter++) {
-            const mid = Math.floor((lo + hi) / 2);
-            const pm = estimateHitProbForOpens(mid, needRoses, playStyle, Math.max(1200, Math.floor(trials / 2))) / 100;
-            if (pm >= percentile) {
-              hi = mid;
-            } else {
-              lo = mid + 1;
-            }
-          }
-          bestOpens = hi;
-          break;
-        }
-        prevOpens = o;
-        prevProb = p;
-      }
-
-      return bestOpens;
-    }
-
-    function scheduleCalculate(delayMs = 90) {
-      if (calcTimer) clearTimeout(calcTimer);
-      calcTimer = setTimeout(runSimulationCalculate, delayMs);
-    }
-
-    function runSimulationCalculate() {
+    function calculate() {
       const curRoses = Math.max(0, parseInt(document.getElementById("curRoses").value || "0", 10));
       const curKeys = Math.max(0, parseInt(document.getElementById("curKeys").value || "0", 10));
       const playStyle = document.getElementById("playStyle").value;
       const spendPlan = document.getElementById("spendPlan").value;
 
-      const TRIALS = 4000;
+      const rosePerKey = playStyle === "efficient" ? 0.1056 : 0.085;
       const needRoses = Math.max(0, targetRoses - curRoses);
 
-      // Current hand success probability using actual drop tables + cumulative bonus
-      const curOpensFromKeys = Math.floor(curKeys / KEY_PER_CHEST);
-      const currentProb = estimateHitProbForOpens(curOpensFromKeys, needRoses, playStyle, TRIALS);
+      const curKeysRoseVal = keysToExpectedRoses(curKeys, rosePerKey);
+      const totalEffectiveRoses = curRoses + curKeysRoseVal;
+      const successProb = interpolateProbFromEffectiveRoses(totalEffectiveRoses, targetRoses);
 
-      // Required opens & keys from 0 keys for needRoses
-      const opensP50 = estimateOpensForPercentile(needRoses, 0.50, playStyle, TRIALS);
-      const opensP90 = estimateOpensForPercentile(needRoses, 0.90, playStyle, TRIALS);
-      const opensP99 = estimateOpensForPercentile(needRoses, 0.99, playStyle, TRIALS);
+      // Target effective roses for 50%, 90%, 99% milestones
+      const goal50 = Math.ceil(targetRoses * ratioForPercentile(50));
+      const goal90 = Math.ceil(targetRoses * ratioForPercentile(90));
+      const goal99 = Math.ceil(targetRoses * ratioForPercentile(99));
 
-      const baseKeysP50 = opensP50 * KEY_PER_CHEST;
-      const baseKeysP90 = opensP90 * KEY_PER_CHEST;
-      const baseKeysP99 = opensP99 * KEY_PER_CHEST;
+      const addNeed50 = Math.max(0, goal50 - totalEffectiveRoses);
+      const addNeed90 = Math.max(0, goal90 - totalEffectiveRoses);
+      const addNeed99 = Math.max(0, goal99 - totalEffectiveRoses);
 
-      // Subtract owned keys directly from each line
-      const remP50 = Math.max(0, baseKeysP50 - curKeys);
-      const remP90 = Math.max(0, baseKeysP90 - curKeys);
-      const remP99 = Math.max(0, baseKeysP99 - curKeys);
+      const remP50 = keysNeededForAdditionalRoses(addNeed50, rosePerKey);
+      const remP90 = keysNeededForAdditionalRoses(addNeed90, rosePerKey);
+      const remP99 = keysNeededForAdditionalRoses(addNeed99, rosePerKey);
 
       let keysPerEvent = 2280;
       if (spendPlan === "free") keysPerEvent = 1080;
@@ -1365,7 +1289,9 @@
 
       document.getElementById("needKeys").textContent = `約 ${remP90.toLocaleString()} 個`;
       document.getElementById("keyRateNote").textContent =
-        `排出率＋累計ボーナス ${TRIALS.toLocaleString()}回試行（堅実90%・手持ち鍵石差引後）`;
+        playStyle === "efficient"
+          ? "堅実ライン（90%目安・分岐点補間・手持ち鍵石差引後）"
+          : "堅実ライン（90%目安・標準開封・手持ち鍵石差引後）";
 
       document.getElementById("keysP50").textContent = `約 ${remP50.toLocaleString()} 個`;
       document.getElementById("keysP90").textContent = `約 ${remP90.toLocaleString()} 個`;
@@ -1375,14 +1301,14 @@
       document.getElementById("periodP90").textContent = formatPeriodText(remP90, keysPerEvent);
       document.getElementById("periodP99").textContent = formatPeriodText(remP99, keysPerEvent);
 
-      document.getElementById("remP50").textContent = `必要累計：約${baseKeysP50.toLocaleString()}個（${opensP50}回開封）`;
-      document.getElementById("remP90").textContent = `必要累計：約${baseKeysP90.toLocaleString()}個（${opensP90}回開封）`;
-      document.getElementById("remP99").textContent = `必要累計：約${baseKeysP99.toLocaleString()}個（${opensP99}回開封）`;
+      document.getElementById("remP50").textContent = `50%到達目安：${goal50.toLocaleString()}バラ相当`;
+      document.getElementById("remP90").textContent = `90%到達目安：${goal90.toLocaleString()}バラ相当`;
+      document.getElementById("remP99").textContent = `99%到達目安：${goal99.toLocaleString()}バラ相当`;
 
       document.getElementById("currentSuccessRate").innerHTML =
-        `今なら成功確率 <span>${currentProb.toFixed(1)}%</span>`;
+        `今なら成功確率 <span>${successProb.toFixed(1)}%</span>`;
       document.getElementById("successDetail").textContent =
-        `手持ちバラ：${curRoses.toLocaleString()}個（残り必要 ${needRoses.toLocaleString()}個） ＋ 手持ち鍵石：${curKeys.toLocaleString()}個（約${curOpensFromKeys}回開封＋累計ボーナス） / ${TRIALS.toLocaleString()}回試行`;
+        `手持ちバラ：${curRoses.toLocaleString()}個 ＋ 手持ち鍵石期待値：約${Math.floor(curKeysRoseVal).toLocaleString()}個 ＝ 合計 約${Math.floor(totalEffectiveRoses).toLocaleString()}バラ相当 / 目標 ${targetRoses.toLocaleString()}個`;
 
       if (remP90 === 0) {
         document.getElementById("estEvents").textContent = "🎉 堅実ライン（90%）達成圏内です！";
@@ -1392,19 +1318,19 @@
       }
 
       document.getElementById("estDetail").textContent =
-        `残り必要鍵石（堅実90%）：約 ${remP90.toLocaleString()}個 ／ （安全99%）：約 ${remP99.toLocaleString()}個`;
+        `手持ち鍵石の期待バラ換算：約${Math.floor(curKeysRoseVal).toLocaleString()}個 ／ 残り必要鍵石（堅実90%）：約 ${remP90.toLocaleString()}個`;
 
-      document.getElementById("progressText").textContent = currentProb.toFixed(1) + "%";
-      document.getElementById("progressFill").style.width = Math.min(100, currentProb) + "%";
+      document.getElementById("progressText").textContent = successProb.toFixed(1) + "%";
+      document.getElementById("progressFill").style.width = Math.min(100, successProb) + "%";
 
-      // Update reference table for 280 / 480 / 1500
+      // Update reference table from 0 hand
       [280, 480, 1500].forEach(goal => {
-        const o50 = estimateOpensForPercentile(goal, 0.50, playStyle, 2000);
-        const o90 = estimateOpensForPercentile(goal, 0.90, playStyle, 2000);
-        const o99 = estimateOpensForPercentile(goal, 0.99, playStyle, 2000);
-        document.getElementById(`ref-${goal}-p50`).textContent = `約 ${(o50 * KEY_PER_CHEST).toLocaleString()}個`;
-        document.getElementById(`ref-${goal}-p90`).textContent = `約 ${(o90 * KEY_PER_CHEST).toLocaleString()}個`;
-        document.getElementById(`ref-${goal}-p99`).textContent = `約 ${(o99 * KEY_PER_CHEST).toLocaleString()}個`;
+        const k50 = keysNeededForAdditionalRoses(Math.ceil(goal * ratioForPercentile(50)), rosePerKey);
+        const k90 = keysNeededForAdditionalRoses(Math.ceil(goal * ratioForPercentile(90)), rosePerKey);
+        const k99 = keysNeededForAdditionalRoses(Math.ceil(goal * ratioForPercentile(99)), rosePerKey);
+        document.getElementById(`ref-${goal}-p50`).textContent = `約 ${k50.toLocaleString()}個`;
+        document.getElementById(`ref-${goal}-p90`).textContent = `約 ${k90.toLocaleString()}個`;
+        document.getElementById(`ref-${goal}-p99`).textContent = `約 ${k99.toLocaleString()}個`;
       });
     }
 
@@ -1852,7 +1778,7 @@
         "【氷結の秘宝 攻略メモ】",
         "① 鍵石は持ち越し可能！目標数が貯まるまで温存し、1開催で「150回開封（累計＋180バラ）」を狙うのが一番お得。",
         "② 宝箱は「華麗」「精緻」を優先！普通は基本スルー。",
-        "③ 必要鍵石目安は排出率＆累計ボーナス（4,000回試行）で算出。手持ちのバラ・鍵石を入力すると現在の成功確率も確認できます。"
+        "③ 必要鍵石目安（効率重視・平均／堅実90%／安全99%）：スノーバイク≒約2,652／3,315／3,846個・重装マンモス≒約4,546／5,683／6,592個・都市スキン≒約14,205／17,757／20,598個"
       ].join("\n");
 
       navigator.clipboard.writeText(text).then(() => {
@@ -1862,7 +1788,7 @@
       });
     }
 
-    runSimulationCalculate();
+    calculate();
     generateBoard();
   </script>
 </body>

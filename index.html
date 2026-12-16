@@ -361,6 +361,17 @@
       font-weight: 900;
       color: var(--accent-gold);
       margin-top: 2px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-bonus {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-green);
+      white-space: nowrap;
     }
 
     .metric-val.ice {
@@ -409,7 +420,7 @@
       margin-bottom: 10px;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .board-stats {
         grid-template-columns: 1fr;
       }
@@ -482,7 +493,7 @@
       align-items: center;
       gap: 2px;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      min-height: 112px;
+      min-height: 116px;
       justify-content: center;
     }
 
@@ -494,7 +505,7 @@
 
     .chest-tile:disabled {
       cursor: default;
-      opacity: 0.88;
+      opacity: 0.92;
     }
 
     .chest-tile.rank-red {
@@ -512,15 +523,15 @@
     }
 
     .chest-tile.opened {
-      background: rgba(7, 18, 36, 0.6);
+      background: rgba(7, 18, 36, 0.65);
       border-style: dashed;
       border-color: rgba(148, 163, 184, 0.35);
       box-shadow: none;
     }
 
     .chest-svg-wrap {
-      width: 60px;
-      height: 52px;
+      width: 66px;
+      height: 58px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -904,7 +915,7 @@
       <div class="card">
         <div class="card-title">🎲 9マス宝箱ボード シミュレーター（7日間チャレンジ・1箱＝鍵石60個）</div>
         <p class="note" style="margin-top: 0; margin-bottom: 12px;">
-          1日目から7日目まで日数を進めながら、無料更新（各日3回）または秘宝鍵石90個消費での更新と9マス盤面の開封チャレンジを試せます[cite: 1]。
+          1日目から7日目まで日数を進めながら、無料更新（各日3回）または秘宝鍵石90個消費での更新と9マス盤面の開封チャレンジを試せます。
         </p>
 
         <div class="board-stats">
@@ -913,8 +924,11 @@
             <div class="metric-val ice" id="simSpentKeys">0 個</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">累計獲得 秘宝バラ</div>
-            <div class="metric-val" id="simGotRoses">0 個</div>
+            <div class="metric-label">累計獲得 秘宝バラ（宝箱＋累計開封）</div>
+            <div class="metric-val" id="simGotRoses">
+              <span id="simBaseRoses">0 個</span>
+              <span class="metric-bonus" id="simBonusRoses">＋ 0 個</span>
+            </div>
           </div>
           <div class="metric-box">
             <div class="metric-label">累計開封回数</div>
@@ -1011,9 +1025,9 @@
         </div>
 
         <div class="rule-box green">
-          <div class="rule-title">鉄則③：狙うべき累計報酬ラインは「150回開封（＋180バラ）」</div>
+          <div class="rule-title">鉄則③：累計開封ボーナス（20回+30 / 50回+50 / 150回+100 / 300回+200）を狙う</div>
           <div class="rule-desc">
-            累計開封報酬は <strong>20回(30) / 50回(50) / 150回(100) / 300回(200)</strong> で計380個。<br>
+            累計開封報酬は <strong>20回(+30) / 50回(+50) / 150回(+100) / 300回(+200)</strong> で最大＋380個。<br>
             特に<strong>150回までの合計＋180個</strong>は効率が高いため、放出回にまとめて150回ラインを狙うのが最短ルートになります。
           </div>
         </div>
@@ -1088,6 +1102,15 @@
       tbox: 0,
       ebox: 0
     };
+
+    function getCumulativeOpenBonus(opens) {
+      let bonus = 0;
+      if (opens >= 20) bonus += 30;
+      if (opens >= 50) bonus += 50;
+      if (opens >= 150) bonus += 100;
+      if (opens >= 300) bonus += 200;
+      return bonus;
+    }
 
     function switchTab(tabId, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1268,35 +1291,35 @@
     function createChestSvg(rank, idSuffix) {
       const palette = rank === "red"
         ? {
-            lidTop: "#f87171",
+            lidTop: "#fca5a5",
             lidMid: "#dc2626",
             lidDark: "#7f1d1d",
             bodyTop: "#b91c1c",
-            bodyDark: "#5c1111",
-            trimLight: "#fde68a",
+            bodyDark: "#450a0a",
+            trimLight: "#fef08a",
             trimMid: "#f59e0b",
-            trimDark: "#92400e",
+            trimDark: "#78350f",
             gem: "#38bdf8"
           }
         : rank === "gold"
         ? {
-            lidTop: "#fde047",
+            lidTop: "#fef08a",
             lidMid: "#eab308",
             lidDark: "#854d0e",
             bodyTop: "#ca8a04",
-            bodyDark: "#713f12",
-            trimLight: "#fef9c3",
+            bodyDark: "#422006",
+            trimLight: "#ffffff",
             trimMid: "#fbbf24",
             trimDark: "#78350f",
             gem: "#34d399"
           }
         : {
-            lidTop: "#e2e8f0",
+            lidTop: "#f1f5f9",
             lidMid: "#94a3b8",
-            lidDark: "#475569",
+            lidDark: "#334155",
             bodyTop: "#64748b",
-            bodyDark: "#334155",
-            trimLight: "#f8fafc",
+            bodyDark: "#1e293b",
+            trimLight: "#ffffff",
             trimMid: "#cbd5e1",
             trimDark: "#334155",
             gem: "#7dd3fc"
@@ -1325,66 +1348,188 @@
             </linearGradient>
           </defs>
 
-          <ellipse cx="40" cy="61" rx="28" ry="5.5" fill="rgba(2, 6, 23, 0.65)" />
-          <ellipse cx="40" cy="59.5" rx="23" ry="3.5" fill="rgba(125, 211, 252, 0.22)" />
+          <ellipse cx="40" cy="61" rx="28" ry="5.5" fill="rgba(2, 6, 23, 0.7)" />
+          <ellipse cx="40" cy="59.5" rx="23" ry="3.5" fill="rgba(125, 211, 252, 0.25)" />
 
-          <rect x="13" y="31" width="54" height="25" rx="4" fill="url(#${gBody})" stroke="#0f172a" stroke-width="1.5" />
-          <line x1="14" y1="40" x2="66" y2="40" stroke="rgba(15, 23, 42, 0.35)" stroke-width="1.2" />
-          <line x1="14" y1="48" x2="66" y2="48" stroke="rgba(15, 23, 42, 0.35)" stroke-width="1.2" />
+          <rect x="13" y="31" width="54" height="25" rx="4" fill="url(#${gBody})" stroke="#090d16" stroke-width="1.5" />
+          <line x1="14" y1="40" x2="66" y2="40" stroke="rgba(9, 13, 22, 0.45)" stroke-width="1.2" />
+          <line x1="14" y1="48" x2="66" y2="48" stroke="rgba(9, 13, 22, 0.45)" stroke-width="1.2" />
 
-          <path d="M11 32 C11 16, 22 10, 40 10 C58 10, 69 16, 69 32 Z" fill="url(#${gLid})" stroke="#0f172a" stroke-width="1.5" />
-          <path d="M18 24 C22 15, 31 13, 40 13" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
+          <path d="M11 32 C11 16, 22 10, 40 10 C58 10, 69 16, 69 32 Z" fill="url(#${gLid})" stroke="#090d16" stroke-width="1.5" />
+          <path d="M18 24 C22 15, 31 13, 40 13" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round" />
 
-          <rect x="20" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
-          <rect x="54" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
+          <rect x="20" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#090d16" stroke-width="1" />
+          <rect x="54" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#090d16" stroke-width="1" />
 
-          <path d="M13 36 L19 36 L19 56 L13 56 Z" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
-          <path d="M61 36 L67 36 L67 56 L61 56 Z" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
+          <path d="M13 36 L19 36 L19 56 L13 56 Z" fill="url(#${gTrim})" stroke="#090d16" stroke-width="1" />
+          <path d="M61 36 L67 36 L67 56 L61 56 Z" fill="url(#${gTrim})" stroke="#090d16" stroke-width="1" />
 
-          <rect x="33" y="25" width="14" height="17" rx="3" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1.2" />
-          <circle cx="40" cy="32" r="2.5" fill="#0f172a" />
-          <rect x="38.8" y="33" width="2.4" height="5" rx="1" fill="#0f172a" />
+          <rect x="33" y="25" width="14" height="17" rx="3" fill="url(#${gTrim})" stroke="#090d16" stroke-width="1.2" />
+          <circle cx="40" cy="32" r="2.5" fill="#090d16" />
+          <rect x="38.8" y="33" width="2.4" height="5" rx="1" fill="#090d16" />
 
-          <polygon points="40,14 44.5,18.5 40,23 35.5,18.5" fill="${palette.gem}" stroke="#0f172a" stroke-width="1" />
+          <polygon points="40,14 44.5,18.5 40,23 35.5,18.5" fill="${palette.gem}" stroke="#090d16" stroke-width="1" />
         </svg>
       `;
     }
 
-    function createRewardSvg(type) {
+    function createRewardSvg(type, idSuffix = 0) {
       if (type === "rose") {
+        const gRoseCore = `roseCore_${idSuffix}`;
+        const gRosePetal = `rosePetal_${idSuffix}`;
+        const gStem = `roseStem_${idSuffix}`;
         return `
           <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <ellipse cx="40" cy="59" rx="22" ry="4.5" fill="rgba(2, 6, 23, 0.5)" />
-            <path d="M40 42 C40 50, 39 55, 40 58" stroke="#22c55e" stroke-width="3" stroke-linecap="round" fill="none" />
-            <ellipse cx="33" cy="51" rx="6" ry="3" transform="rotate(-25 33 51)" fill="#16a34a" />
-            <ellipse cx="47" cy="51" rx="6" ry="3" transform="rotate(25 47 51)" fill="#16a34a" />
-            <circle cx="40" cy="30" r="14" fill="#e11d48" />
-            <path d="M27 28 C27 19, 34 15, 40 15 C46 15, 53 19, 53 28 C53 37, 46 43, 40 43 C34 43, 27 37, 27 28 Z" fill="#f43f5e" />
-            <path d="M32 27 C32 22, 36 19, 40 19 C44 19, 48 22, 48 27 C48 33, 44 37, 40 37 C36 37, 32 33, 32 27 Z" fill="#fb7185" />
+            <defs>
+              <radialGradient id="${gRoseCore}" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#fda4af" />
+                <stop offset="45%" stop-color="#e11d48" />
+                <stop offset="100%" stop-color="#68071a" />
+              </radialGradient>
+              <linearGradient id="${gRosePetal}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fb7185" />
+                <stop offset="60%" stop-color="#be123c" />
+                <stop offset="100%" stop-color="#4c0519" />
+              </linearGradient>
+              <linearGradient id="${gStem}" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#4ade80" />
+                <stop offset="55%" stop-color="#15803d" />
+                <stop offset="100%" stop-color="#052e16" />
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="40" cy="61" rx="23" ry="4.5" fill="rgba(2, 6, 23, 0.72)" />
+            <ellipse cx="40" cy="60" rx="15" ry="2.5" fill="rgba(244, 63, 94, 0.28)" />
+
+            <path d="M40 41 C39 49, 41 55, 40 59.5" stroke="url(#${gStem})" stroke-width="3.6" stroke-linecap="round" fill="none" />
+            <path d="M39.5 48 C33 46, 27 48, 25 52 C29 54, 35 53, 39.5 50 Z" fill="url(#${gStem})" stroke="#052e16" stroke-width="0.8" />
+            <path d="M40.5 51 C47 49, 53 51, 55 55 C51 57, 45 56, 40.5 53 Z" fill="url(#${gStem})" stroke="#052e16" stroke-width="0.8" />
+
+            <path d="M24 27 C23 17, 31 11, 40 11 C49 11, 57 17, 56 27 C55 37, 48 43, 40 43 C32 43, 25 37, 24 27 Z" fill="url(#${gRosePetal})" stroke="#4c0519" stroke-width="1.2" />
+            <path d="M27 25 C29 18, 35 15, 40 15 C45 15, 51 18, 53 25 C50 32, 45 36, 40 36 C35 36, 30 32, 27 25 Z" fill="url(#${gRoseCore})" />
+            <path d="M33 24 C34 19, 37 17, 40 17 C43 17, 46 19, 47 24 C45 29, 42 31, 40 31 C38 31, 35 29, 33 24 Z" fill="#9f1239" stroke="#fecdd3" stroke-width="0.9" />
+            <path d="M36 22 C37 19, 39 18, 41 19 C42 21, 42 24, 40 26" fill="none" stroke="#ffe4e6" stroke-width="1.4" stroke-linecap="round" />
+            <ellipse cx="32" cy="18" rx="3.2" ry="1.6" transform="rotate(-28 32 18)" fill="rgba(255,255,255,0.55)" />
           </svg>
         `;
       }
+
       if (type === "fire") {
+        const gFireOuter = `fireOuter_${idSuffix}`;
+        const gFireInner = `fireInner_${idSuffix}`;
+        const gFireGlow = `fireGlow_${idSuffix}`;
         return `
           <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <polygon points="40,10 56,34 40,58 24,34" fill="#fb923c" stroke="#9a3412" stroke-width="2" />
-            <polygon points="40,17 50,34 40,51 30,34" fill="#fde047" />
+            <defs>
+              <radialGradient id="${gFireGlow}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(251, 146, 60, 0.55)" />
+                <stop offset="100%" stop-color="rgba(251, 146, 60, 0)" />
+              </radialGradient>
+              <linearGradient id="${gFireOuter}" x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="35%" stop-color="#fb923c" />
+                <stop offset="78%" stop-color="#dc2626" />
+                <stop offset="100%" stop-color="#7f1d1d" />
+              </linearGradient>
+              <linearGradient id="${gFireInner}" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="45%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+            </defs>
+
+            <circle cx="40" cy="34" r="28" fill="url(#${gFireGlow})" />
+            <ellipse cx="40" cy="61" rx="21" ry="4.2" fill="rgba(2, 6, 23, 0.72)" />
+
+            <polygon points="40,8 58,34 40,59 22,34" fill="url(#${gFireOuter})" stroke="#450a0a" stroke-width="1.4" />
+            <polygon points="40,8 58,34 40,34" fill="rgba(255,255,255,0.22)" />
+            <polygon points="22,34 40,34 40,59" fill="rgba(69,10,10,0.28)" />
+
+            <polygon points="40,16 50,34 40,51 30,34" fill="url(#${gFireInner})" stroke="#ea580c" stroke-width="0.9" />
+            <polygon points="40,21 46,34 40,45 34,34" fill="#fffbeb" opacity="0.85" />
+            <line x1="22" y1="34" x2="58" y2="34" stroke="rgba(255,251,235,0.45)" stroke-width="1" />
           </svg>
         `;
       }
+
       if (type === "frag") {
+        const gFragMain = `fragMain_${idSuffix}`;
+        const gFragFacet = `fragFacet_${idSuffix}`;
+        const gFragGlow = `fragGlow_${idSuffix}`;
         return `
           <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <polygon points="40,11 58,25 51,54 29,54 22,25" fill="#c084fc" stroke="#581c87" stroke-width="2" />
-            <polygon points="40,18 50,27 46,47 34,47 30,27" fill="#f3e8ff" />
+            <defs>
+              <radialGradient id="${gFragGlow}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(192, 132, 252, 0.48)" />
+                <stop offset="100%" stop-color="rgba(192, 132, 252, 0)" />
+              </radialGradient>
+              <linearGradient id="${gFragMain}" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#f5d0fe" />
+                <stop offset="35%" stop-color="#c084fc" />
+                <stop offset="75%" stop-color="#7e22ce" />
+                <stop offset="100%" stop-color="#3b0764" />
+              </linearGradient>
+              <linearGradient id="${gFragFacet}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="60%" stop-color="#e9d5ff" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+            </defs>
+
+            <circle cx="40" cy="34" r="27" fill="url(#${gFragGlow})" />
+            <ellipse cx="40" cy="61" rx="21" ry="4.2" fill="rgba(2, 6, 23, 0.72)" />
+
+            <polygon points="40,9 60,24 52,55 28,55 20,24" fill="url(#${gFragMain})" stroke="#2e1065" stroke-width="1.4" />
+            <polyline points="40,9 40,26 60,24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.1" />
+            <polyline points="40,26 20,24" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.1" />
+            <line x1="40" y1="26" x2="40" y2="55" stroke="rgba(59,7,100,0.45)" stroke-width="1.1" />
+
+            <polygon points="40,17 51,26 46,47 34,47 29,26" fill="url(#${gFragFacet})" stroke="#9333ea" stroke-width="0.9" />
+            <polygon points="34,21 41,21 37,29 32,27" fill="#ffffff" opacity="0.85" />
           </svg>
         `;
       }
+
+      const gBoxWood = `boxWood_${idSuffix}`;
+      const gBoxLid = `boxLid_${idSuffix}`;
+      const gBoxGold = `boxGold_${idSuffix}`;
       return `
         <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="20" y="20" width="40" height="34" rx="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2" />
-          <line x1="40" y1="20" x2="40" y2="54" stroke="#e0f2fe" stroke-width="3" />
-          <line x1="20" y1="35" x2="60" y2="35" stroke="#e0f2fe" stroke-width="3" />
+          <defs>
+            <linearGradient id="${gBoxWood}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#92400e" />
+              <stop offset="55%" stop-color="#78350f" />
+              <stop offset="100%" stop-color="#451a03" />
+            </linearGradient>
+            <linearGradient id="${gBoxLid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b45309" />
+              <stop offset="60%" stop-color="#78350f" />
+              <stop offset="100%" stop-color="#451a03" />
+            </linearGradient>
+            <linearGradient id="${gBoxGold}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="50%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#854d0e" />
+            </linearGradient>
+          </defs>
+
+          <ellipse cx="40" cy="61" rx="25" ry="4.8" fill="rgba(2, 6, 23, 0.72)" />
+          <ellipse cx="40" cy="59.8" rx="18" ry="2.8" fill="rgba(251, 191, 36, 0.22)" />
+
+          <rect x="17" y="30" width="46" height="25" rx="3.5" fill="url(#${gBoxWood})" stroke="#270e02" stroke-width="1.4" />
+          <line x1="18" y1="39" x2="62" y2="39" stroke="rgba(39,14,2,0.5)" stroke-width="1.1" />
+          <line x1="18" y1="47" x2="62" y2="47" stroke="rgba(39,14,2,0.5)" stroke-width="1.1" />
+
+          <path d="M15 31 C15 18, 24 13, 40 13 C56 13, 65 18, 65 31 Z" fill="url(#${gBoxLid})" stroke="#270e02" stroke-width="1.4" />
+          <path d="M22 24 C26 17, 33 15, 40 15" fill="none" stroke="rgba(254,240,138,0.45)" stroke-width="1.6" stroke-linecap="round" />
+
+          <rect x="23" y="15" width="5" height="40" rx="1" fill="url(#${gBoxGold})" stroke="#422006" stroke-width="0.9" />
+          <rect x="52" y="15" width="5" height="40" rx="1" fill="url(#${gBoxGold})" stroke="#422006" stroke-width="0.9" />
+          <rect x="17" y="29" width="46" height="4" fill="url(#${gBoxGold})" stroke="#422006" stroke-width="0.8" />
+
+          <rect x="34.5" y="25" width="11" height="14" rx="2.5" fill="url(#${gBoxGold})" stroke="#422006" stroke-width="1.1" />
+          <circle cx="40" cy="31" r="2" fill="#270e02" />
+          <rect x="39" y="32" width="2" height="4" rx="0.8" fill="#270e02" />
         </svg>
       `;
     }
@@ -1418,7 +1563,7 @@
         } else {
           const r = cell.reward;
           btn.innerHTML = `
-            <div class="chest-svg-wrap">${createRewardSvg(r.type)}</div>
+            <div class="chest-svg-wrap">${createRewardSvg(r.type, idx)}</div>
             <span class="chest-gain">${r.label} +${r.qty}</span>
             <span class="chest-cost">開封済</span>
           `;
@@ -1426,9 +1571,12 @@
         grid.appendChild(btn);
       });
 
+      const bonusRoses = getCumulativeOpenBonus(simOpenCount);
+
       document.getElementById("simDayLabel").textContent = `イベント日数 ${currentDay}/${MAX_DAYS}`;
       document.getElementById("simSpentKeys").textContent = simSpentKeys.toLocaleString() + " 個";
-      document.getElementById("simGotRoses").textContent = simGotRoses.toLocaleString() + " 個";
+      document.getElementById("simBaseRoses").textContent = simGotRoses.toLocaleString() + " 個";
+      document.getElementById("simBonusRoses").textContent = `＋ ${bonusRoses.toLocaleString()} 個`;
       document.getElementById("simOpenCount").textContent = simOpenCount.toLocaleString() + " 回";
       document.getElementById("simUnopenedLabel").textContent = `未開封 ${unopenedCount}/9`;
 

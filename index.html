@@ -580,9 +580,14 @@
       cursor: pointer;
     }
 
-    .btn-refresh.unlimited-mode {
-      background: linear-gradient(135deg, #0284c7, #0f766e);
-      border-color: rgba(52, 211, 153, 0.55);
+    .btn-refresh.paid-mode {
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .btn-refresh.free-bonus-mode {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: rgba(110, 231, 183, 0.75);
     }
 
     .btn-bulk {
@@ -915,7 +920,7 @@
       <div class="card">
         <div class="card-title">🎲 9マス宝箱ボード シミュレーター（7日間チャレンジ・1箱＝鍵石60個）</div>
         <p class="note" style="margin-top: 0; margin-bottom: 12px;">
-          未開封が残っている状態で無料更新を使うと回数が減り、全9マス開封済みの状態や無料回数切れ後も無料で更新できます。
+          無料更新（各日3回）は全開封なら減りません。無料枠切れ後は基本90鍵石ですが、9個全開封した盤面の「次の更新」だけ無料になり、次盤面からまた90鍵石に戻ります。
         </p>
 
         <div class="board-stats">
@@ -1086,12 +1091,14 @@
 
     // Board simulator state
     const KEY_PER_CHEST = 60;
+    const KEY_PER_REFRESH = 90;
     const MAX_DAYS = 7;
     const FREE_REFRESHES_PER_DAY = 3;
 
     let currentDay = 1;
     let boardCells = [];
     let freeRefreshesLeft = FREE_REFRESHES_PER_DAY;
+    let freeNextAfterFullClear = false;
     let simSpentKeys = 0;
     let simGotRoses = 0;
     let simOpenCount = 0;
@@ -1227,6 +1234,16 @@
       }
     }
 
+    function isBoardAllOpened() {
+      return boardCells.length === 9 && boardCells.every(c => c.opened);
+    }
+
+    function updateFullClearBonusFlag() {
+      if (freeRefreshesLeft === 0 && isBoardAllOpened()) {
+        freeNextAfterFullClear = true;
+      }
+    }
+
     function generateBoard() {
       boardCells = Array.from({ length: 9 }, (_, idx) => ({
         id: idx,
@@ -1245,6 +1262,7 @@
       simSpentKeys += KEY_PER_CHEST;
       simOpenCount += 1;
       applyRewardToTotals(cell.reward);
+      updateFullClearBonusFlag();
       renderBoard();
     }
 
@@ -1258,14 +1276,27 @@
         simOpenCount += 1;
         applyRewardToTotals(cell.reward);
       });
+      updateFullClearBonusFlag();
       renderBoard();
     }
 
     function refreshBoard() {
-      const hasUnopened = boardCells.some(c => !c.opened);
-      if (freeRefreshesLeft > 0 && hasUnopened) {
-        freeRefreshesLeft -= 1;
+      const allOpened = isBoardAllOpened();
+
+      if (freeRefreshesLeft > 0) {
+        // 無料更新が残っている場合：全開封なら消費しない、未開封があれば1消費
+        if (!allOpened) {
+          freeRefreshesLeft -= 1;
+        }
+      } else {
+        // 無料更新使い切り後：全開封後の「次の更新」だけ無料、それ以外は90鍵石消費
+        if (freeNextAfterFullClear) {
+          freeNextAfterFullClear = false;
+        } else {
+          simSpentKeys += KEY_PER_REFRESH;
+        }
       }
+
       generateBoard();
     }
 
@@ -1273,12 +1304,14 @@
       if (currentDay >= MAX_DAYS) return;
       currentDay += 1;
       freeRefreshesLeft = FREE_REFRESHES_PER_DAY;
+      freeNextAfterFullClear = false;
       generateBoard();
     }
 
     function resetAllSim() {
       currentDay = 1;
       freeRefreshesLeft = FREE_REFRESHES_PER_DAY;
+      freeNextAfterFullClear = false;
       simSpentKeys = 0;
       simGotRoses = 0;
       simOpenCount = 0;
@@ -1590,12 +1623,16 @@
 
       const btnRefresh = document.getElementById("btnRefreshBoard");
       const refreshCostText = document.getElementById("refreshCostText");
+      btnRefresh.classList.remove("paid-mode", "free-bonus-mode");
+
       if (freeRefreshesLeft > 0) {
-        btnRefresh.classList.remove("unlimited-mode");
         refreshCostText.textContent = `無料 ${freeRefreshesLeft}/${FREE_REFRESHES_PER_DAY}`;
+      } else if (freeNextAfterFullClear) {
+        btnRefresh.classList.add("free-bonus-mode");
+        refreshCostText.textContent = "全開封特典：無料";
       } else {
-        btnRefresh.classList.add("unlimited-mode");
-        refreshCostText.textContent = "無料更新（回数制限なし）";
+        btnRefresh.classList.add("paid-mode");
+        refreshCostText.textContent = `${KEY_PER_REFRESH} 鍵石`;
       }
 
       const btnNextDay = document.getElementById("btnNextDay");

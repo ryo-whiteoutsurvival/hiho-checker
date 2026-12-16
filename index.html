@@ -384,6 +384,41 @@
       margin-top: 2px;
     }
 
+    .success-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .success-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-green);
+    }
+
+    .success-rate {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .success-rate span {
+      color: var(--accent-green);
+    }
+
+    .success-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      width: 100%;
+    }
+
     .progress-wrap {
       margin-top: 8px;
     }
@@ -830,29 +865,35 @@
           <div class="metric-box">
             <div class="metric-label">必要「秘宝鍵石」の目安（堅実90%・不足分）</div>
             <div class="metric-val ice" id="needKeys">約 17,757 個</div>
-            <div class="metric-sub" id="keyRateNote">堅実ライン（90%目安）ベースで算出</div>
+            <div class="metric-sub" id="keyRateNote">堅実ライン（90%目安・手持ち鍵石差引後）で算出</div>
           </div>
         </div>
 
         <div class="confidence-grid">
           <div class="conf-box">
-            <div class="conf-label">平均目安（約50%）</div>
+            <div class="conf-label">平均目安（約50%・不足分）</div>
             <div class="conf-val" id="keysP50">約 14,205 個</div>
             <div class="conf-period" id="periodP50">あと 約 7 開催（約 7ヶ月）</div>
-            <div class="conf-sub" id="remP50">残り：約 14,205 個</div>
+            <div class="conf-sub" id="remP50">手持ち鍵石差引：約 14,205 個</div>
           </div>
           <div class="conf-box">
-            <div class="conf-label">堅実ライン（90%目安）</div>
+            <div class="conf-label">堅実ライン（90%目安・不足分）</div>
             <div class="conf-val p90" id="keysP90">約 17,757 個</div>
             <div class="conf-period" id="periodP90">あと 約 8 開催（約 8ヶ月）</div>
-            <div class="conf-sub" id="remP90">残り：約 17,757 個</div>
+            <div class="conf-sub" id="remP90">手持ち鍵石差引：約 17,757 個</div>
           </div>
           <div class="conf-box">
-            <div class="conf-label">安全ライン（99%目安）</div>
+            <div class="conf-label">安全ライン（99%目安・不足分）</div>
             <div class="conf-val p99" id="keysP99">約 20,598 個</div>
             <div class="conf-period" id="periodP99">あと 約 10 開催（約 10ヶ月）</div>
-            <div class="conf-sub" id="remP99">残り：約 20,598 個</div>
+            <div class="conf-sub" id="remP99">手持ち鍵石差引：約 20,598 個</div>
           </div>
+        </div>
+
+        <div class="success-banner">
+          <div class="success-title">🎯 現在の手持ち（バラ＋鍵石）での到達見込み</div>
+          <div class="success-rate" id="currentSuccessRate">今なら成功確率 <span>0.0%</span></div>
+          <div class="success-sub" id="successDetail">手持ちバラ：0個 ＋ 手持ち鍵石期待値：約0個 ＝ 合計 約0個 / 目標 1,500個</div>
         </div>
 
         <div class="metric-box" style="margin-bottom: 10px;">
@@ -874,7 +915,7 @@
 
       <!-- COMPARISON TABLE -->
       <div class="card">
-        <div class="card-title">📊 目標別・到達確率別の必要鍵石早見表（効率重視・150回累計込み）</div>
+        <div class="card-title">📊 目標別・到達確率別の必要鍵石早見表（効率重視・150回累計込み・手持ち0基準）</div>
         <table>
           <thead>
             <tr>
@@ -1145,6 +1186,23 @@
       return `あと 約 ${ev} 開催（約 ${ev}ヶ月）`;
     }
 
+    function calculateSuccessProbability(totalEffectiveRoses, goalRoses) {
+      if (goalRoses <= 0 || totalEffectiveRoses >= goalRoses * 1.45) return 99.9;
+      if (totalEffectiveRoses <= 0) return 0.0;
+
+      const ratio = totalEffectiveRoses / goalRoses;
+      // ratio 1.0 -> ~50%, ratio 1.25 -> ~90%, ratio 1.45 -> ~99%
+      let prob = 0;
+      if (ratio <= 1.0) {
+        prob = 50 * Math.pow(ratio, 1.35);
+      } else if (ratio <= 1.25) {
+        prob = 50 + ((ratio - 1.0) / 0.25) * 40;
+      } else {
+        prob = 90 + ((ratio - 1.25) / 0.20) * 9;
+      }
+      return Math.max(0, Math.min(99.9, prob));
+    }
+
     function calculate() {
       const curRoses = Math.max(0, parseInt(document.getElementById("curRoses").value || "0", 10));
       const curKeys = Math.max(0, parseInt(document.getElementById("curKeys").value || "0", 10));
@@ -1154,14 +1212,20 @@
       const rosePerKey = playStyle === "efficient" ? 0.1056 : 0.085;
 
       const needRoses = Math.max(0, targetRoses - curRoses);
-      const p50NeedKeys = Math.ceil(needRoses / rosePerKey);
-      const p90NeedKeys = Math.ceil(p50NeedKeys * 1.25);
-      const p99NeedKeys = Math.ceil(p50NeedKeys * 1.45);
+
+      // Total keys required from 0 keys for remaining roses
+      const baseP50Keys = Math.ceil(needRoses / rosePerKey);
+      const baseP90Keys = Math.ceil(baseP50Keys * 1.25);
+      const baseP99Keys = Math.ceil(baseP50Keys * 1.45);
+
+      // Subtract owned keys directly from each line
+      const remP50 = Math.max(0, baseP50Keys - curKeys);
+      const remP90 = Math.max(0, baseP90Keys - curKeys);
+      const remP99 = Math.max(0, baseP99Keys - curKeys);
 
       const curKeysRoseVal = Math.floor(curKeys * rosePerKey);
-      const remP50 = Math.max(0, p50NeedKeys - curKeys);
-      const remP90 = Math.max(0, p90NeedKeys - curKeys);
-      const remP99 = Math.max(0, p99NeedKeys - curKeys);
+      const totalEffectiveRoses = curRoses + curKeysRoseVal;
+      const successProb = calculateSuccessProbability(totalEffectiveRoses, targetRoses);
 
       let keysPerEvent = 2280;
       if (spendPlan === "free") keysPerEvent = 1080;
@@ -1170,23 +1234,28 @@
       document.getElementById("needRoses").textContent = needRoses.toLocaleString() + " 個";
       document.getElementById("targetLabel").textContent = `目標：${targetName}（${targetRoses.toLocaleString()}個）`;
 
-      document.getElementById("needKeys").textContent = `約 ${p90NeedKeys.toLocaleString()} 個`;
+      document.getElementById("needKeys").textContent = `約 ${remP90.toLocaleString()} 個`;
       document.getElementById("keyRateNote").textContent =
         playStyle === "efficient"
-          ? "堅実ライン（90%目安・150回累計＋華麗/精緻優先）で算出"
-          : "堅実ライン（90%目安・標準開封）で算出";
+          ? "堅実ライン（90%目安・手持ち鍵石差引後）で算出"
+          : "堅実ライン（90%目安・標準開封・手持ち鍵石差引後）で算出";
 
-      document.getElementById("keysP50").textContent = `約 ${p50NeedKeys.toLocaleString()} 個`;
-      document.getElementById("keysP90").textContent = `約 ${p90NeedKeys.toLocaleString()} 個`;
-      document.getElementById("keysP99").textContent = `約 ${p99NeedKeys.toLocaleString()} 個`;
+      document.getElementById("keysP50").textContent = `約 ${remP50.toLocaleString()} 個`;
+      document.getElementById("keysP90").textContent = `約 ${remP90.toLocaleString()} 個`;
+      document.getElementById("keysP99").textContent = `約 ${remP99.toLocaleString()} 個`;
 
       document.getElementById("periodP50").textContent = formatPeriodText(remP50, keysPerEvent);
       document.getElementById("periodP90").textContent = formatPeriodText(remP90, keysPerEvent);
       document.getElementById("periodP99").textContent = formatPeriodText(remP99, keysPerEvent);
 
-      document.getElementById("remP50").textContent = `残り：約 ${remP50.toLocaleString()} 個`;
-      document.getElementById("remP90").textContent = `残り：約 ${remP90.toLocaleString()} 個`;
-      document.getElementById("remP99").textContent = `残り：約 ${remP99.toLocaleString()} 個`;
+      document.getElementById("remP50").textContent = `手持ち鍵石差引：約 ${remP50.toLocaleString()} 個`;
+      document.getElementById("remP90").textContent = `手持ち鍵石差引：約 ${remP90.toLocaleString()} 個`;
+      document.getElementById("remP99").textContent = `手持ち鍵石差引：約 ${remP99.toLocaleString()} 個`;
+
+      document.getElementById("currentSuccessRate").innerHTML =
+        `今なら成功確率 <span>${successProb.toFixed(1)}%</span>`;
+      document.getElementById("successDetail").textContent =
+        `手持ちバラ：${curRoses.toLocaleString()}個 ＋ 手持ち鍵石期待値：約${curKeysRoseVal.toLocaleString()}個 ＝ 合計 約${totalEffectiveRoses.toLocaleString()}個 / 目標 ${targetRoses.toLocaleString()}個`;
 
       if (remP90 === 0) {
         document.getElementById("estEvents").textContent = "🎉 堅実ライン（90%）達成圏内です！";
@@ -1198,8 +1267,7 @@
       document.getElementById("estDetail").textContent =
         `手持ち鍵石の期待バラ換算：約${curKeysRoseVal.toLocaleString()}個 ／ 残り必要鍵石（堅実90%）：約 ${remP90.toLocaleString()}個`;
 
-      const effectiveRoses = Math.min(targetRoses, curRoses + curKeysRoseVal);
-      const pct = targetRoses > 0 ? Math.min(100, (effectiveRoses / targetRoses) * 100) : 100;
+      const pct = targetRoses > 0 ? Math.min(100, (Math.min(targetRoses, totalEffectiveRoses) / targetRoses) * 100) : 100;
       document.getElementById("progressText").textContent = pct.toFixed(1) + "%";
       document.getElementById("progressFill").style.width = pct + "%";
     }
@@ -1284,12 +1352,10 @@
       const allOpened = isBoardAllOpened();
 
       if (freeRefreshesLeft > 0) {
-        // 無料更新が残っている場合：全開封なら消費しない、未開封があれば1消費
         if (!allOpened) {
           freeRefreshesLeft -= 1;
         }
       } else {
-        // 無料更新使い切り後：全開封後の「次の更新」だけ無料、それ以外は90鍵石消費
         if (freeNextAfterFullClear) {
           freeNextAfterFullClear = false;
         } else {

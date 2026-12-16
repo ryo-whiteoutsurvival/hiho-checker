@@ -330,6 +330,19 @@
       color: var(--accent-gold);
     }
 
+    .conf-period {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-top: 4px;
+    }
+
+    .conf-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
     .metric-box {
       background: rgba(7, 18, 36, 0.65);
       border-radius: 10px;
@@ -731,7 +744,7 @@
             <label for="spendPlan">1開催あたりの課金プラン目安</label>
             <select id="spendPlan" onchange="calculate()">
               <option value="free">無課金（ミッション＋ダイヤ交換のみ：約1,080個/回）</option>
-              <option value="pack800" selected>毎日800円課金×6〜7回（約2,280個/回）</option>
+              <option value="pack800" selected>1開催800円課金（約2,280個/回）</option>
               <option value="heavy">毎回150回放出ペース（約5,000〜7,000個/回）</option>
             </select>
           </div>
@@ -747,9 +760,9 @@
             <div class="metric-sub" id="targetLabel">目標：風車 / 鍛炉の都市（1,500個）</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">必要「秘宝鍵石」の目安（平均・不足分）</div>
-            <div class="metric-val ice" id="needKeys">約 14,205 個</div>
-            <div class="metric-sub" id="keyRateNote">150回累計ボーナス＋華麗/精緻優先で算出</div>
+            <div class="metric-label">必要「秘宝鍵石」の目安（堅実90%・不足分）</div>
+            <div class="metric-val ice" id="needKeys">約 17,757 個</div>
+            <div class="metric-sub" id="keyRateNote">堅実ライン（90%目安）ベースで算出</div>
           </div>
         </div>
 
@@ -757,21 +770,27 @@
           <div class="conf-box">
             <div class="conf-label">平均目安（約50%）</div>
             <div class="conf-val" id="keysP50">約 14,205 個</div>
+            <div class="conf-period" id="periodP50">あと 約 7 開催（約 7ヶ月）</div>
+            <div class="conf-sub" id="remP50">残り：約 14,205 個</div>
           </div>
           <div class="conf-box">
             <div class="conf-label">堅実ライン（90%目安）</div>
-            <div class="conf-val p90" id="keysP90">約 17,760 個</div>
+            <div class="conf-val p90" id="keysP90">約 17,757 個</div>
+            <div class="conf-period" id="periodP90">あと 約 8 開催（約 8ヶ月）</div>
+            <div class="conf-sub" id="remP90">残り：約 17,757 個</div>
           </div>
           <div class="conf-box">
             <div class="conf-label">安全ライン（99%目安）</div>
-            <div class="conf-val p99" id="keysP99">約 20,600 個</div>
+            <div class="conf-val p99" id="keysP99">約 20,598 個</div>
+            <div class="conf-period" id="periodP99">あと 約 10 開催（約 10ヶ月）</div>
+            <div class="conf-sub" id="remP99">残り：約 20,598 個</div>
           </div>
         </div>
 
         <div class="metric-box" style="margin-bottom: 10px;">
-          <div class="metric-label">達成までの目安（手持ち鍵石を差し引いた残り・平均ベース）</div>
-          <div class="metric-val" id="estEvents" style="font-size: 19px;">あと 約 7 開催（約 7ヶ月目安）</div>
-          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：約0個 ／ 残り必要鍵石（平均）：約 14,205個</div>
+          <div class="metric-label">達成までの目安（堅実90%ライン・手持ち鍵石差引後）</div>
+          <div class="metric-val" id="estEvents" style="font-size: 19px;">あと 約 8 開催（約 8ヶ月目安）</div>
+          <div class="metric-sub" id="estDetail">手持ち鍵石の期待バラ換算：約0個 ／ 残り必要鍵石（堅実90%）：約 17,757個</div>
         </div>
 
         <div class="progress-wrap">
@@ -802,23 +821,23 @@
             <tr id="row-280">
               <td>🏍️ スノーバイク</td>
               <td class="num">280個</td>
-              <td class="num">約 2,650個</td>
+              <td class="num">約 2,652個</td>
               <td class="num">約 3,315個</td>
-              <td class="num">約 3,845個</td>
+              <td class="num">約 3,846個</td>
             </tr>
             <tr id="row-480">
               <td>🦣 重装マンモス</td>
               <td class="num">480個</td>
-              <td class="num">約 4,550個</td>
-              <td class="num">約 5,690個</td>
-              <td class="num">約 6,600個</td>
+              <td class="num">約 4,546個</td>
+              <td class="num">約 5,683個</td>
+              <td class="num">約 6,592個</td>
             </tr>
             <tr id="row-1500" class="highlight-row">
               <td>🏰 都市スキン</td>
               <td class="num">1,500個</td>
-              <td class="num">約 14,210個</td>
-              <td class="num">約 17,760個</td>
-              <td class="num">約 20,600個</td>
+              <td class="num">約 14,205個</td>
+              <td class="num">約 17,757個</td>
+              <td class="num">約 20,598個</td>
             </tr>
           </tbody>
         </table>
@@ -975,6 +994,12 @@
       calculate();
     }
 
+    function formatPeriodText(remKeys, keysPerEvent) {
+      if (remKeys <= 0) return "達成圏内です！";
+      const ev = Math.ceil(remKeys / keysPerEvent);
+      return `あと 約 ${ev} 開催（約 ${ev}ヶ月）`;
+    }
+
     function calculate() {
       const curRoses = Math.max(0, parseInt(document.getElementById("curRoses").value || "0", 10));
       const curKeys = Math.max(0, parseInt(document.getElementById("curKeys").value || "0", 10));
@@ -984,39 +1009,51 @@
       const rosePerKey = playStyle === "efficient" ? 0.1056 : 0.085;
 
       const needRoses = Math.max(0, targetRoses - curRoses);
-      const totalNeedKeys = Math.ceil(needRoses / rosePerKey);
-      const p90NeedKeys = Math.ceil(totalNeedKeys * 1.25);
-      const p99NeedKeys = Math.ceil(totalNeedKeys * 1.45);
+      const p50NeedKeys = Math.ceil(needRoses / rosePerKey);
+      const p90NeedKeys = Math.ceil(p50NeedKeys * 1.25);
+      const p99NeedKeys = Math.ceil(p50NeedKeys * 1.45);
 
       const curKeysRoseVal = Math.floor(curKeys * rosePerKey);
-      const remainKeys = Math.max(0, totalNeedKeys - curKeys);
+      const remP50 = Math.max(0, p50NeedKeys - curKeys);
+      const remP90 = Math.max(0, p90NeedKeys - curKeys);
+      const remP99 = Math.max(0, p99NeedKeys - curKeys);
 
       let keysPerEvent = 2280;
       if (spendPlan === "free") keysPerEvent = 1080;
       if (spendPlan === "heavy") keysPerEvent = 6000;
 
-      const eventsNeeded = remainKeys === 0 ? 0 : Math.ceil(remainKeys / keysPerEvent);
-
       document.getElementById("needRoses").textContent = needRoses.toLocaleString() + " 個";
       document.getElementById("targetLabel").textContent = `目標：${targetName}（${targetRoses.toLocaleString()}個）`;
-      document.getElementById("needKeys").textContent = `約 ${totalNeedKeys.toLocaleString()} 個`;
-      document.getElementById("keysP50").textContent = `約 ${totalNeedKeys.toLocaleString()} 個`;
+
+      // Main card mirrors the 90% steady line
+      document.getElementById("needKeys").textContent = `約 ${p90NeedKeys.toLocaleString()} 個`;
+      document.getElementById("keyRateNote").textContent =
+        playStyle === "efficient"
+          ? "堅実ライン（90%目安・150回累計＋華麗/精緻優先）で算出"
+          : "堅実ライン（90%目安・標準開封）で算出";
+
+      // 3 confidence cards + periods
+      document.getElementById("keysP50").textContent = `約 ${p50NeedKeys.toLocaleString()} 個`;
       document.getElementById("keysP90").textContent = `約 ${p90NeedKeys.toLocaleString()} 個`;
       document.getElementById("keysP99").textContent = `約 ${p99NeedKeys.toLocaleString()} 個`;
 
-      document.getElementById("keyRateNote").textContent =
-        playStyle === "efficient"
-          ? "150回累計ボーナス＋華麗/精緻優先の期待値で算出"
-          : "標準開封（平均期待値）で算出";
+      document.getElementById("periodP50").textContent = formatPeriodText(remP50, keysPerEvent);
+      document.getElementById("periodP90").textContent = formatPeriodText(remP90, keysPerEvent);
+      document.getElementById("periodP99").textContent = formatPeriodText(remP99, keysPerEvent);
 
-      if (remainKeys === 0) {
-        document.getElementById("estEvents").textContent = "🎉 今すぐ交換・達成圏内です！";
+      document.getElementById("remP50").textContent = `残り：約 ${remP50.toLocaleString()} 個`;
+      document.getElementById("remP90").textContent = `残り：約 ${remP90.toLocaleString()} 個`;
+      document.getElementById("remP99").textContent = `残り：約 ${remP99.toLocaleString()} 個`;
+
+      if (remP90 === 0) {
+        document.getElementById("estEvents").textContent = "🎉 堅実ライン（90%）達成圏内です！";
       } else {
-        document.getElementById("estEvents").textContent = `あと 約 ${eventsNeeded} 開催（約 ${eventsNeeded}ヶ月目安）`;
+        const ev90 = Math.ceil(remP90 / keysPerEvent);
+        document.getElementById("estEvents").textContent = `あと 約 ${ev90} 開催（約 ${ev90}ヶ月目安）`;
       }
 
       document.getElementById("estDetail").textContent =
-        `手持ち鍵石の期待バラ換算：約${curKeysRoseVal.toLocaleString()}個 ／ 残り必要鍵石（平均）：約 ${remainKeys.toLocaleString()}個`;
+        `手持ち鍵石の期待バラ換算：約${curKeysRoseVal.toLocaleString()}個 ／ 残り必要鍵石（堅実90%）：約 ${remP90.toLocaleString()}個`;
 
       const effectiveRoses = Math.min(targetRoses, curRoses + curKeysRoseVal);
       const pct = targetRoses > 0 ? Math.min(100, (effectiveRoses / targetRoses) * 100) : 100;
@@ -1157,35 +1194,26 @@
             </linearGradient>
           </defs>
 
-          <!-- Shadow & Ice Base -->
           <ellipse cx="40" cy="61" rx="28" ry="5.5" fill="rgba(2, 6, 23, 0.65)" />
           <ellipse cx="40" cy="59.5" rx="23" ry="3.5" fill="rgba(125, 211, 252, 0.22)" />
 
-          <!-- Chest Body -->
           <rect x="13" y="31" width="54" height="25" rx="4" fill="url(#${gBody})" stroke="#0f172a" stroke-width="1.5" />
-          <!-- Wood / Metal Plank Lines -->
           <line x1="14" y1="40" x2="66" y2="40" stroke="rgba(15, 23, 42, 0.35)" stroke-width="1.2" />
           <line x1="14" y1="48" x2="66" y2="48" stroke="rgba(15, 23, 42, 0.35)" stroke-width="1.2" />
 
-          <!-- Arched Lid -->
           <path d="M11 32 C11 16, 22 10, 40 10 C58 10, 69 16, 69 32 Z" fill="url(#${gLid})" stroke="#0f172a" stroke-width="1.5" />
-          <!-- Lid Highlight -->
           <path d="M18 24 C22 15, 31 13, 40 13" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round" />
 
-          <!-- Vertical Trim Straps -->
           <rect x="20" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
           <rect x="54" y="13" width="6" height="43" rx="1.5" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
 
-          <!-- Corner Brackets -->
           <path d="M13 36 L19 36 L19 56 L13 56 Z" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
           <path d="M61 36 L67 36 L67 56 L61 56 Z" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1" />
 
-          <!-- Center Lock Plate -->
           <rect x="33" y="25" width="14" height="17" rx="3" fill="url(#${gTrim})" stroke="#0f172a" stroke-width="1.2" />
           <circle cx="40" cy="32" r="2.5" fill="#0f172a" />
           <rect x="38.8" y="33" width="2.4" height="5" rx="1" fill="#0f172a" />
 
-          <!-- Accent Gem on Lid -->
           <polygon points="40,14 44.5,18.5 40,23 35.5,18.5" fill="${palette.gem}" stroke="#0f172a" stroke-width="1" />
         </svg>
       `;
@@ -1195,11 +1223,9 @@
       return `
         <svg viewBox="0 0 80 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <ellipse cx="40" cy="59" rx="22" ry="4.5" fill="rgba(2, 6, 23, 0.5)" />
-          <!-- Stem & Leaves -->
           <path d="M40 42 C40 50, 39 55, 40 58" stroke="#22c55e" stroke-width="3" stroke-linecap="round" fill="none" />
           <ellipse cx="33" cy="51" rx="6" ry="3" transform="rotate(-25 33 51)" fill="#16a34a" />
           <ellipse cx="47" cy="51" rx="6" ry="3" transform="rotate(25 47 51)" fill="#16a34a" />
-          <!-- Rose Petals -->
           <circle cx="40" cy="30" r="14" fill="#e11d48" />
           <path d="M27 28 C27 19, 34 15, 40 15 C46 15, 53 19, 53 28 C53 37, 46 43, 40 43 C34 43, 27 37, 27 28 Z" fill="#f43f5e" />
           <path d="M32 27 C32 22, 36 19, 40 19 C44 19, 48 22, 48 27 C48 33, 44 37, 40 37 C36 37, 32 33, 32 27 Z" fill="#fb7185" />
@@ -1262,7 +1288,7 @@
         "【氷結の秘宝 攻略メモ】",
         "① 鍵石は持ち越し可能！目標数が貯まるまで温存し、1開催で「150回開封（累計＋180バラ）」を狙うのが一番お得。",
         "② 宝箱は「華麗」「精緻」を優先！普通は基本スルー。",
-        "③ 必要鍵石目安（効率重視・平均／90%／99%）：スノーバイク≒約2,650／3,315／3,845個・重装マンモス≒約4,550／5,690／6,600個・都市スキン≒約14,210／17,760／20,600個"
+        "③ 必要鍵石目安（効率重視・平均／堅実90%／安全99%）：スノーバイク≒約2,652／3,315／3,846個・重装マンモス≒約4,546／5,683／6,592個・都市スキン≒約14,205／17,757／20,598個"
       ].join("\n");
 
       navigator.clipboard.writeText(text).then(() => {
